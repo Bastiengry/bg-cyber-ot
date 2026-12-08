@@ -174,52 +174,60 @@ const PHASES: LabPhase[] = [
 
 const N = 12;
 const NOMINAL = 1064;
+const TICK_MS = 1200;
+/** Centrifugeuses qui cèdent, en nombre de ticks après le début du sabotage. */
+const BREAK_SCHEDULE = [
+  { tick: 10, index: 3 },
+  { tick: 16, index: 8 },
+  { tick: 24, index: 0 },
+] as const;
 
 function freqColor(f: number) {
-  if (Math.abs(f - NOMINAL) <= 25) return Colors.blue;
-  if (f < 80) return Colors.red;
-  return Colors.red;
+  return Math.abs(f - NOMINAL) <= 25 ? Colors.blue : Colors.red;
 }
 
-function StuxnetVisual({ phaseIdx, allDone }: { phaseIdx: number; allDone: boolean }) {
+export function StuxnetVisual({ phaseIdx, allDone }: { phaseIdx: number; allDone: boolean }) {
   const sabotaged = phaseIdx >= 4;
   const defended = allDone;
   const [freq, setFreq] = useState<number[]>(() => Array(N).fill(NOMINAL));
   const [broken, setBroken] = useState<boolean[]>(() => Array(N).fill(false));
   const [selected, setSelected] = useState<number | null>(null);
-  const tick = useRef(0);
-  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const brokenRef = useRef(broken);
+  useEffect(() => {
+    brokenRef.current = broken;
+  }, [broken]);
 
   useEffect(() => {
-    timer.current = setInterval(() => {
-      tick.current += 1;
-      const t = tick.current;
+    // Les ruptures sont datées depuis le début du sabotage (et non depuis
+    // l'ouverture de l'atelier) : sinon un apprenant lent ne les voit jamais.
+    let t = 0;
+    const timer = setInterval(() => {
+      t += 1;
       if (sabotaged && !defended) {
-        if (t === 10 || t === 16 || t === 24) {
+        const breakAt = BREAK_SCHEDULE.find((b) => b.tick === t);
+        if (breakAt) {
           setBroken((prev) => {
-            const i = [3, 8, 0][[10, 16, 24].indexOf(t)];
-            if (prev[i]) return prev;
+            if (prev[breakAt.index]) return prev;
             const next = [...prev];
-            next[i] = true;
+            next[breakAt.index] = true;
             return next;
           });
         }
         setFreq((prev) =>
           prev.map((f, i) => {
-            if (broken[i]) return f;
+            if (brokenRef.current[i]) return f;
             const wave = (Math.floor(t / 4) + i) % 2;
             const target = wave === 0 ? 1410 : 2;
             return Math.round(f + (target - f) * 0.5);
           }),
         );
       } else if (defended) {
-        setFreq((prev) => prev.map((f) => Math.round(f + (NOMINAL - f) * 0.5)));
+        // Sans le palier final, l'arrondi reste bloqué à 1065 Hz (1064,5 → 1065).
+        setFreq((prev) => prev.map((f) => (Math.abs(NOMINAL - f) <= 1 ? NOMINAL : Math.round(f + (NOMINAL - f) * 0.5))));
       }
-    }, 1200);
-    return () => {
-      if (timer.current) clearInterval(timer.current);
-    };
-  }, [sabotaged, defended, broken]);
+    }, TICK_MS);
+    return () => clearInterval(timer);
+  }, [sabotaged, defended]);
 
   const brokenCount = broken.filter(Boolean).length;
   const statusText = defended

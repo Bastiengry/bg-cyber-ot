@@ -1,0 +1,32 @@
+import type { ComponentType } from 'react';
+import type { LabResult } from '@/lib/labs';
+import ModbusLab from '@/labs/modbus-lab';
+import PivotLab from '@/labs/pivot-lab';
+import DanfossLab from '@/labs/danfoss-lab';
+import StuxnetLab from '@/labs/stuxnet-lab';
+import TriageLab from '@/labs/triage-lab';
+import ZonageLab from '@/labs/zonage-lab';
+import OpcUaLab from '@/labs/opcua-lab';
+import Zones62443Lab from '@/labs/zones62443-lab';
+
+/** Atelier scénarisé : se termine sans score. */
+export type ScenarioLabEntry = { kind: 'scenario'; Component: ComponentType<{ onCompleted: () => void }> };
+/** Atelier noté : se termine avec un score (correct / total). */
+export type ScoredLabEntry = { kind: 'scored'; Component: ComponentType<{ onComplete: (result: LabResult) => void }> };
+export type LabEntry = ScenarioLabEntry | ScoredLabEntry;
+
+/** Composant de chaque atelier, indexé par l'identifiant du registre LABS. */
+export const LAB_COMPONENTS: Record<string, LabEntry> = {
+  modbus: { kind: 'scenario', Component: ModbusLab },
+  pivot: { kind: 'scenario', Component: PivotLab },
+  danfoss: { kind: 'scenario', Component: DanfossLab },
+  stuxnet: { kind: 'scenario', Component: StuxnetLab },
+  triage: { kind: 'scored', Component: TriageLab },
+  zonage: { kind: 'scored', Component: ZonageLab },
+  opcua: { kind: 'scenario', Component: OpcUaLab },
+  zones62443: { kind: 'scenario', Component: Zones62443Lab },
+};
+
+export function getLabEntry(id: string | undefined): LabEntry | undefined {
+  return id && Object.prototype.hasOwnProperty.call(LAB_COMPONENTS, id) ? LAB_COMPONENTS[id] : undefined;
+}

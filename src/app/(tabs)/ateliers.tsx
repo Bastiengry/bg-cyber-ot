@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card, Pill, Screen, Title } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { LABS } from '@/data/labs-registry';
-import { useProgress } from '@/lib/progress';
+import { labScoreKey, useProgress } from '@/lib/progress';
 
 export default function Ateliers() {
   const { isLabDone, state } = useProgress();
@@ -15,7 +15,7 @@ export default function Ateliers() {
       <View style={styles.list}>
         {LABS.map((lab) => {
           const done = isLabDone(lab.id);
-          const score = state.quizScores[`lab-${lab.id}`];
+          const score = state.quizScores[labScoreKey(lab.id)];
           return (
             <Card
               key={lab.id}

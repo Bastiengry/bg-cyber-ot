@@ -25,7 +25,7 @@ export default function Home() {
         <ProgressBar pct={totals.overallPct} />
         <View style={styles.statsRow}>
           <Stat label="Leçons" value={`${totals.lessonsDone}/${totals.lessonsTotal}`} />
-          <Stat label="Quiz réussis" value={`${totals.quizDone}/${totals.quizTotal}`} />
+          <Stat label="Quiz réussis" value={`${totals.quizPassed}/${totals.quizTotal}`} />
           <Stat label="Ateliers" value={`${totals.labsDone}/${totals.labsTotal}`} />
         </View>
       </Card>

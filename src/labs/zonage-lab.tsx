@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card, PrimaryButton, ProgressBar } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { ZONAGE_ITEMS, ZONAGE_ZONES } from '@/data/labs-data';
-import type { LabResult } from '@/lib/labs';
+import { isPassed, type LabResult } from '@/lib/labs';
 
 export default function ZonageLab({ onComplete }: { onComplete: (result: LabResult) => void }) {
   const [index, setIndex] = useState(0);
@@ -38,7 +38,7 @@ export default function ZonageLab({ onComplete }: { onComplete: (result: LabResu
   }
 
   if (finished) {
-    const passed = correct >= Math.ceil(ZONAGE_ITEMS.length * 0.8);
+    const passed = isPassed(correct, ZONAGE_ITEMS.length);
     return (
       <Card style={{ alignItems: 'center' }}>
         <Text style={{ fontSize: 44 }}>{passed ? '✅' : '🏗️'}</Text>

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Card, PrimaryButton } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
@@ -156,8 +156,14 @@ export default function ChoiceLab({ emoji, title, intro, objectives, phases, fin
     setLog((prev) => [{ time, text, tone }, ...prev].slice(0, 40));
   };
 
+  // onCompleted n'est notifié qu'une fois, même si le parent fournit une
+  // nouvelle fonction à chaque rendu.
+  const completed = useRef(false);
   useEffect(() => {
-    if (objectivesDone.every(Boolean)) onCompleted();
+    if (!completed.current && objectivesDone.every(Boolean)) {
+      completed.current = true;
+      onCompleted();
+    }
   }, [objectivesDone, onCompleted]);
 
   if (!started) {

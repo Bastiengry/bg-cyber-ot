@@ -16,6 +16,9 @@ const COILS = [
   { addr: 'Coil 2', name: 'Alarme procédé' },
 ];
 
+/** Un registre de maintien Modbus est un mot de 16 bits non signé. */
+const MAX_REGISTER_VALUE = 65535;
+
 type LogLine = { time: string; text: string; tone: 'muted' | 'accent' | 'red' | 'amber' };
 
 const OBJECTIVES = [
@@ -52,8 +55,9 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
     if (attackRef.current) return;
     setAttackActive(true);
     addLog('SONDE OT : flux inconnu détecté entre 10.42.8.66 et PLC_P101 …', 'amber');
+    // L'intervalle est arrêté par blockStation : pas besoin de tester `blocked`
+    // ici (la valeur capturée par la closure resterait de toute façon figée).
     attackRef.current = setInterval(() => {
-      if (blocked) return;
       const bad = [12, 24, 36, 8][Math.floor(Math.random() * 4)];
       setRegisters((prev) => {
         const next = [...prev];
@@ -64,8 +68,14 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
     }, 4000);
   };
 
+  // onCompleted n'est notifié qu'une fois, même si le parent fournit une
+  // nouvelle fonction à chaque rendu.
+  const completed = useRef(false);
   useEffect(() => {
-    if (objectivesDone.every(Boolean)) onCompleted();
+    if (!completed.current && objectivesDone.every(Boolean)) {
+      completed.current = true;
+      onCompleted();
+    }
   }, [objectivesDone, onCompleted]);
 
   useEffect(() => {
@@ -111,7 +121,12 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
           addLog('Erreur : saisir une bobine entre 0 et 2', 'amber');
           return;
         }
-        const value = valueText.trim() === '1' ? 1 : 0;
+        const state = valueText.trim();
+        if (state !== '0' && state !== '1') {
+          addLog('Erreur : état de bobine 0 ou 1 attendu', 'amber');
+          return;
+        }
+        const value = state === '1' ? 1 : 0;
         setCoils((prev) => {
           const next = [...prev];
           next[coil] = value;
@@ -123,8 +138,8 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
       case 'FC6': {
         const reg = parseInt(addrText, 10);
         const value = parseInt(valueText, 10);
-        if (Number.isNaN(reg) || reg < 1 || reg > 4 || Number.isNaN(value)) {
-          addLog('Erreur : registre 1 à 4 et valeur numérique attendus', 'amber');
+        if (Number.isNaN(reg) || reg < 1 || reg > 4 || Number.isNaN(value) || value > MAX_REGISTER_VALUE) {
+          addLog(`Erreur : registre 1 à 4 et valeur entre 0 et ${MAX_REGISTER_VALUE} attendus`, 'amber');
           return;
         }
         setRegisters((prev) => {

@@ -3,8 +3,14 @@ import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { COURSE_MODULES } from '@/data/courses';
 
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** Échappe un texte pour l'insérer dans du HTML, y compris en valeur d'attribut. */
+export function esc(s: string): string {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 const DOC_CSS = `
@@ -63,7 +69,7 @@ export function buildCourseHtml(moduleId?: string): string {
         )
         .join('\n');
       return `
-      <h2 id="mod-${esc(mod.id)}" class="${fullCourse ? 'mod' : ''}">${mod.emoji} ${mi + 1}. ${esc(mod.title)}</h2>
+      <h2 id="mod-${esc(mod.id)}" class="${fullCourse ? 'mod' : ''}">${esc(mod.emoji)} ${mi + 1}. ${esc(mod.title)}</h2>
       <p class="subtitle">${esc(mod.subtitle)} · Niveau : ${esc(mod.level)} · ${mod.lessons.length} leçons</p>
       ${lessons}`;
     })

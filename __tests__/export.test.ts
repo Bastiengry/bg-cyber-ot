@@ -24,7 +24,7 @@ jest.mock('expo-file-system', () => {
 
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
-import { buildCourseHtml, exportCourseDoc, exportCoursePdf } from '@/lib/export';
+import { buildCourseHtml, esc, exportCourseDoc, exportCoursePdf } from '@/lib/export';
 
 const mockedPrint = Print.printToFileAsync as jest.Mock;
 const mockedIsAvailable = Sharing.isAvailableAsync as jest.Mock;
@@ -120,5 +120,11 @@ describe('exportCourseDoc', () => {
       '/mock/cache/bg-cyber-ot-opc-ua.doc',
       expect.anything(),
     );
+  });
+});
+
+describe('esc', () => {
+  it('échappe aussi les guillemets (sûr en valeur d’attribut)', () => {
+    expect(esc(`<a href="x" title='y'>&</a>`)).toBe('&lt;a href=&quot;x&quot; title=&#39;y&#39;&gt;&amp;&lt;/a&gt;');
   });
 });

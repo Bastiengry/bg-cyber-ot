@@ -38,7 +38,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'BG Cyber OT', tabBarLabel: 'Accueil', tabBarIcon: () => <TabIcon name="index" focused={false} /> }}
+        options={{ title: 'BG Cyber OT', tabBarLabel: 'Accueil', tabBarIcon: ({ focused }) => <TabIcon name="index" focused={focused} /> }}
       />
       <Tabs.Screen
         name="cours"

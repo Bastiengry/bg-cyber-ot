@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card, PrimaryButton, ProgressBar } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { TRIAGE_LOGS } from '@/data/labs-data';
-import type { LabResult } from '@/lib/labs';
+import { isPassed, type LabResult } from '@/lib/labs';
 
 export default function TriageLab({ onComplete }: { onComplete: (result: LabResult) => void }) {
   const [answers, setAnswers] = useState<Record<string, Verdict | undefined>>({});
@@ -23,7 +23,7 @@ export default function TriageLab({ onComplete }: { onComplete: (result: LabResu
   }
 
   if (submitted) {
-    const passed = score >= Math.ceil(TRIAGE_LOGS.length * 0.8);
+    const passed = isPassed(score, TRIAGE_LOGS.length);
     return (
       <View style={{ gap: Spacing.md }}>
         <Card style={{ borderColor: passed ? Colors.accent : Colors.amber }}>

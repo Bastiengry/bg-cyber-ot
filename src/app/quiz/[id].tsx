@@ -5,6 +5,7 @@ import { Card, PrimaryButton, ProgressBar, Screen } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { COURSE_MODULES } from '@/data/courses';
 import { QUIZ_QUESTIONS } from '@/data/quizzes';
+import { isPassed } from '@/lib/labs';
 import { useProgress } from '@/lib/progress';
 
 export default function QuizScreen() {
@@ -57,8 +58,7 @@ export default function QuizScreen() {
   }
 
   if (finished) {
-    const pct = Math.round((correctCount / questions.length) * 100);
-    const passed = pct >= 80;
+    const passed = isPassed(correctCount, questions.length);
     return (
       <Screen>
         <Card style={{ alignItems: 'center', marginTop: Spacing.xl }}>
@@ -74,7 +74,7 @@ export default function QuizScreen() {
             label={passed ? 'Atelier pratique' : 'Retour au module'}
             onPress={() =>
               passed
-                ? router.push('(tabs)/ateliers')
+                ? router.push('/ateliers')
                 : router.back()
             }
             style={{ alignSelf: 'stretch', marginTop: Spacing.sm }}

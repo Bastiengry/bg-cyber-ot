@@ -165,7 +165,7 @@ function tempColor(t: number) {
   return Colors.red;
 }
 
-function DanfossVisual({ phaseIdx, allDone }: { phaseIdx: number; allDone: boolean }) {
+export function DanfossVisual({ phaseIdx, allDone }: { phaseIdx: number; allDone: boolean }) {
   const sabotaged = phaseIdx >= 4;
   const defended = allDone;
   const [temps, setTemps] = useState<number[]>(() => Array.from({ length: STORE_COUNT }, (_, i) => BASE(i)));
