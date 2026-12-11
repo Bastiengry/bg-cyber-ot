@@ -63,4 +63,11 @@ export const LABS: readonly LabMeta[] = [
     subtitle: 'Zones, conduits, Security Levels et leur traduction en VLAN/ACL',
     tag: 'Architecture',
   },
+  {
+    id: 'cra',
+    emoji: '🇪🇺',
+    title: 'Cyber Resilience Act : produit OT',
+    subtitle: 'Classer, supporter, SBOM, signalement 24 h : menez un produit industriel jusqu’au marquage CE',
+    tag: 'Réglementation',
+  },
 ] as const;

@@ -695,4 +695,74 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     explanation:
       '4-2 d\u00e9finit les exigences techniques (SR/CR) que doit couvrir un composant, par SL. L\u2019exploitant l\u2019utilise dans les cahiers des charges et les d\u00e9clarations de conformit\u00e9 fournisseurs.',
   },
+  {
+    id: 'q-cra-1',
+    moduleId: 'cra',
+    prompt: 'Quelle est la différence fondamentale de cible entre le CRA et NIS2 ?',
+    options: [
+      'Aucune : le CRA est la version 3 de NIS2',
+      'Le CRA impose des obligations aux produits comportant des éléments numériques (donc aux fabricants), NIS2 aux exploitants d’entités essentielles et importantes',
+      'Le CRA ne concerne que les logiciels grand public, NIS2 l’industrie',
+      'Le CRA ne s’applique qu’aux produits fabriqués hors de l’Union européenne',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Le CRA (règlement (UE) 2024/2847) est un règlement produits : il vise fabricants, importateurs et distributeurs de produits mis sur le marché européen. NIS2 vise les organisations qui exploitent des services essentiels. Les deux se complètent.',
+  },
+  {
+    id: 'q-cra-2',
+    moduleId: 'cra',
+    prompt: 'Un fabricant découvre qu’une vulnérabilité de son automate est activement exploitée. Quels délais de signalement le CRA impose-t-il ?',
+    options: [
+      'Aucun signalement tant que le correctif n’est pas prêt',
+      'Un rapport annuel récapitulatif à l’ENISA',
+      'Alerte précoce sous 24 h, notification sous 72 h, rapport final au plus tard 14 jours après la disponibilité d’un correctif',
+      'Notification sous 30 jours au client concerné uniquement',
+    ],
+    answerIndex: 2,
+    explanation:
+      'Depuis le 11 septembre 2026 : alerte précoce sous 24 h, notification sous 72 h, rapport final sous 14 jours après le correctif, via la plateforme unique de l’ENISA au CSIRT coordinateur (CERT-FR en France). Attendre le correctif pour signaler est précisément ce qui est interdit.',
+  },
+  {
+    id: 'q-cra-3',
+    moduleId: 'cra',
+    prompt: 'Dans quelle catégorie CRA se range un commutateur Ethernet industriel managé ?',
+    options: [
+      'Hors champ : les équipements industriels sont exclus',
+      'Produit important de classe I, car sa fonctionnalité principale est celle d’un commutateur',
+      'Produit critique, car il est installé dans une infrastructure critique',
+      'Catégorie par défaut, car il ne contient pas de chiffrement',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Le classement se fait sur la fonctionnalité principale : les commutateurs figurent à l’annexe III, classe I. L’auto-évaluation n’est alors possible qu’en appliquant intégralement une norme harmonisée ; un pare-feu industriel serait en classe II (tiers obligatoire).',
+  },
+  {
+    id: 'q-cra-4',
+    moduleId: 'cra',
+    prompt: 'Que doit contenir au minimum le SBOM exigé par le CRA, et à quoi sert-il à l’exploitant ?',
+    options: [
+      'La liste des clients ayant acheté le produit',
+      'Le code source complet du firmware',
+      'Les dépendances logicielles (au moins de premier niveau) dans un format lisible par machine ; il permet de savoir vite si une CVE touche le parc',
+      'Les schémas électriques de l’équipement',
+    ],
+    answerIndex: 2,
+    explanation:
+      'Le SBOM (nomenclature logicielle, CycloneDX ou SPDX) recense les composants du produit. Croisé avec l’inventaire OT, il répond en minutes à « sommes-nous exposés à cette CVE ? » au lieu de semaines d’échanges avec les fournisseurs.',
+  },
+  {
+    id: 'q-cra-5',
+    moduleId: 'cra',
+    prompt: 'Un intégrateur modifie le firmware d’un automate pour désactiver l’authentification, puis livre l’armoire sous sa propre marque. Que dit le CRA ?',
+    options: [
+      'Rien : seul le fabricant d’origine est responsable',
+      'L’intégrateur a réalisé une modification substantielle : il devient fabricant et en assume toutes les obligations',
+      'Le CRA interdit toute intégration de produits tiers',
+      'C’est autorisé si l’exploitant donne son accord écrit',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Modifier substantiellement un produit ou le commercialiser sous son nom fait endosser les obligations de fabricant : évaluation de conformité, marquage CE, gestion des vulnérabilités, période de support et signalement 24 h.',
+  },
 ];

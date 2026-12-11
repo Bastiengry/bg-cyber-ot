@@ -11,6 +11,7 @@ const LAB_TO_FILE: Record<string, string> = {
   zonage: 'zonage-lab',
   opcua: 'opcua-lab',
   zones62443: 'zones62443-lab',
+  cra: 'cra-lab',
 };
 
 describe('LABS — registre des ateliers', () => {
@@ -45,5 +46,9 @@ describe('LABS — registre des ateliers', () => {
     const ids = LABS.map((l) => l.id);
     expect(ids).toContain('opcua');
     expect(ids).toContain('zones62443');
+  });
+
+  it('l’atelier CRA est enregistré', () => {
+    expect(LABS.map((l) => l.id)).toContain('cra');
   });
 });

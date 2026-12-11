@@ -12,12 +12,13 @@ Oldsmar).
 
 ## Contenu
 
-- **10 modules de cours** (30 leçons) en français : fondamentaux IT/OT, protocoles industriels
+- **11 modules de cours** (34 leçons) en français : fondamentaux IT/OT, protocoles industriels
   (Modbus, DNP3, S7comm, OPC UA), attaques marquantes, architecture sécurisée, durcissement,
   détection et réponse, référentiels (IEC 62443, NIS2, ATT&CK for ICS), plus des modules
-  approfondis **Modbus/TCP**, **sécurité OPC UA** et **mise en œuvre IEC 62443**.
-- **Quiz de validation** (51 questions, corrigé commenté, objectif 80 %).
-- **8 ateliers pratiques** :
+  approfondis **Modbus/TCP**, **sécurité OPC UA**, **mise en œuvre IEC 62443** et
+  **Cyber Resilience Act (CRA)** appliqué à l'OT.
+- **Quiz de validation** (56 questions, corrigé commenté, objectif 80 %).
+- **9 ateliers pratiques** :
   - **Console Modbus sous attaque** : simulation d'un PLC en Modbus/TCP — inventaire, baseline,
     détection d'une écriture FC6 non autorisée, réponse (restauration de la valeur altérée + blocage de l'intrus).
   - **Pivot IT → OT (attaque + défense)** : rejouez la façon dont un poste bureautique compromis
@@ -40,6 +41,10 @@ d'authentification, injection de commandes, dégivrage forcé sans limite — pu
     SignAndEncrypt, confiance par certificats, rôles utilisateurs, conduit réseau verrouillé.
   - **Atelier IEC 62443** : déroulez la méthode complète 62443-3-2 sur un site au réseau plat —
     zones, conduits nommés, Security Levels cibles, puis traduction en VLAN et ACL Cisco.
+  - **Cyber Resilience Act : produit OT** : dans la peau d'un fabricant, menez un commutateur-passerelle
+    industriel jusqu'au marché — classification (classe I), période de support, SBOM et veille de
+    vulnérabilités, signalement 24 h / 72 h / 14 jours d'une faille exploitée, modification substantielle
+    par un intégrateur.
   - **Zonage Purdue** : replacer les actifs d'une usine dans les bons niveaux (0-1, 2, 3, 3.5, 4-5).
 - **Progression persistée** localement (AsyncStorage) : leçons lues, meilleurs scores, ateliers
   terminés.

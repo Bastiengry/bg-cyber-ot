@@ -42,7 +42,7 @@ describe('QUIZ_QUESTIONS — structure', () => {
   });
 
   it('les nouveaux modules protocoles/normes ont au moins 5 questions', () => {
-    for (const moduleId of ['modbus-tcp', 'opc-ua', 'iec-62443']) {
+    for (const moduleId of ['modbus-tcp', 'opc-ua', 'iec-62443', 'cra']) {
       const count = QUIZ_QUESTIONS.filter((q) => q.moduleId === moduleId).length;
       expect(count).toBeGreaterThanOrEqual(5);
     }
@@ -62,5 +62,14 @@ describe('QUIZ_QUESTIONS — structure', () => {
     expect(text).toContain('62443-3-2');
     expect(text).toContain('Security Level 3');
     expect(text).toContain('FR1');
+  });
+
+  it('les questions CRA couvrent NIS2, le signalement 24 h, le SBOM et la modification substantielle', () => {
+    const qs = QUIZ_QUESTIONS.filter((q) => q.moduleId === 'cra');
+    const text = qs.map((q) => q.prompt + ' ' + q.explanation).join(' ');
+    expect(text).toContain('NIS2');
+    expect(text).toContain('24 h');
+    expect(text).toContain('SBOM');
+    expect(text).toContain('substantiellement');
   });
 });

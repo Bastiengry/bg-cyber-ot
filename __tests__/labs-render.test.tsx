@@ -4,6 +4,7 @@ import ChoiceLab, { type LabPhase } from '@/labs/choice-lab';
 import { buttonLabel, pressablesOf, renderUI } from './helpers/render';
 import OpcUaLab from '@/labs/opcua-lab';
 import Zones62443Lab from '@/labs/zones62443-lab';
+import CraLab from '@/labs/cra-lab';
 
 const PHASES: LabPhase[] = [
   {
@@ -198,5 +199,25 @@ describe('Ateliers OPC UA et IEC 62443 — intégration', () => {
     const text = JSON.stringify(tree.toJSON());
     expect(text).toContain('Découper le site en zones');
     tree.unmount();
+  });
+});
+
+describe('Atelier CRA — intégration', () => {
+  it('lancement, phase 1 de classification puis terminal de la fiche produit', async () => {
+    jest.useFakeTimers();
+    const tree = renderUI(h(CraLab, { onCompleted: jest.fn() }));
+    await startScenario(tree);
+    expect(JSON.stringify(tree.toJSON())).toContain('Classer le produit');
+    const good = pressablesOf(tree).find((p) => (buttonLabel(p) ?? '').includes('classe I'));
+    expect(good).toBeDefined();
+    await act(async () => {
+      good!.props.onPress();
+    });
+    await act(async () => {
+      jest.runAllTimers();
+    });
+    expect(JSON.stringify(tree.toJSON())).toContain('IGW-400');
+    tree.unmount();
+    jest.useRealTimers();
   });
 });

@@ -556,4 +556,73 @@ export const COURSE_MODULES: CourseModule[] = [
       },
     ],
   },
+  {
+    id: 'cra',
+    title: 'Cyber Resilience Act (CRA) et OT',
+    subtitle: 'Le règlement européen qui impose la sécurité aux fabricants de produits industriels connectés',
+    emoji: '🇪🇺',
+    level: 'Intermédiaire',
+    lessons: [
+      {
+        id: 'cra-perimetre',
+        title: 'Le CRA : qui, quoi, quand',
+        duration: '9 min',
+        body: [
+          'Le Cyber Resilience Act (règlement (UE) 2024/2847) est entré en vigueur le 10 décembre 2024. Là où NIS2 vise les exploitants (les entités essentielles et importantes), le CRA vise les produits : tout « produit comportant des éléments numériques » mis sur le marché européen — matériel ou logiciel — dont l’usage prévu inclut une connexion de données à un appareil ou à un réseau. Automates, IHM, passerelles, commutateurs industriels, variateurs communicants, logiciels SCADA ou d’ingénierie vendus sur le marché européen sont concernés.',
+          'Le règlement répartit les obligations par rôle : le fabricant porte l’essentiel (conception sécurisée, gestion des vulnérabilités, documentation, marquage CE), l’importateur et le distributeur vérifient que le produit est conforme avant de le vendre. Point clé pour l’OT : celui qui apporte une modification substantielle à un produit, ou qui le revend sous son propre nom, devient lui-même fabricant au sens du CRA — un intégrateur qui reflashe un firmware maison ou qui commercialise une armoire sous sa marque doit s’en souvenir.',
+          'Le calendrier est progressif : les dispositions sur les organismes notifiés s’appliquent depuis le 11 juin 2026, l’obligation de signaler les vulnérabilités activement exploitées et les incidents graves depuis le 11 septembre 2026, et l’ensemble du règlement (exigences essentielles, marquage CE) à partir du 11 décembre 2027. Les produits mis sur le marché avant cette date n’ont pas à être remis en conformité, sauf modification substantielle — mais l’obligation de signalement s’applique déjà à eux.',
+        ],
+        keyPoints: [
+          'CRA = règlement produits (fabricants) ; NIS2 = directive exploitants.',
+          'Modification substantielle ou revente sous sa marque = devenir fabricant.',
+          'Signalement depuis le 11 septembre 2026 ; application complète le 11 décembre 2027.',
+        ],
+      },
+      {
+        id: 'cra-classification',
+        title: 'Classer un produit OT et choisir la voie d’évaluation',
+        duration: '9 min',
+        body: [
+          'Le CRA distingue quatre catégories. Par défaut, le fabricant évalue lui-même la conformité (contrôle interne, module A). Les produits importants de classe I (annexe III : commutateurs et routeurs, systèmes d’exploitation, VPN, gestion d’identités, SIEM, microcontrôleurs avec fonctions de sécurité…) peuvent rester en auto-évaluation uniquement si le fabricant applique intégralement des normes harmonisées ou une certification européenne ; sinon, un organisme notifié intervient. Les produits importants de classe II (pare-feu, IDS/IPS, hyperviseurs, microcontrôleurs inviolables) passent obligatoirement par un tiers. Les produits critiques (annexe IV : boîtiers de sécurité matériels, passerelles de compteurs intelligents, cartes à puce) peuvent se voir imposer une certification européenne de cybersécurité.',
+          'Le critère est la fonctionnalité principale du produit, pas son secteur. Un commutateur Ethernet industriel managé relève de la classe I parce que c’est un commutateur ; un pare-feu industriel à inspection Modbus relève de la classe II parce que c’est un pare-feu. Un automate programmable, une IHM ou un variateur ne figurent pas en tant que tels dans les annexes : sauf fonction listée, ils relèvent de la catégorie par défaut. « Par défaut » ne veut pas dire « exempté » : les exigences essentielles s’appliquent intégralement, seule la voie d’évaluation change.',
+          'À l’issue de l’évaluation, le fabricant rédige la déclaration UE de conformité, appose le marquage CE et conserve la documentation technique (analyse de risque, SBOM, procédures de vulnérabilités) au moins dix ans ou pendant toute la période de support si elle est plus longue. Des normes harmonisées sont en cours d’élaboration au niveau européen ; IEC 62443-4-1 et 62443-4-2 en constituent la base de travail naturelle pour les produits industriels.',
+        ],
+        keyPoints: [
+          'Par défaut (auto-évaluation) → classe I → classe II (tiers obligatoire) → critique.',
+          'Classement selon la fonctionnalité principale : switch = classe I, pare-feu = classe II.',
+          'Déclaration UE + marquage CE + documentation technique conservée ≥ 10 ans.',
+        ],
+      },
+      {
+        id: 'cra-exigences',
+        title: 'Exigences essentielles, SBOM et période de support',
+        duration: '10 min',
+        body: [
+          'L’annexe I, partie I, fixe les propriétés du produit : aucune vulnérabilité exploitable connue à la mise sur le marché, configuration sécurisée par défaut (fini les comptes admin/admin et les services de débogage ouverts) avec retour possible à l’état d’origine, protection contre les accès non autorisés, confidentialité et intégrité des données et des commandes, surface d’attaque minimale, journalisation des événements de sécurité, résilience face aux dénis de service et mises à jour de sécurité livrées de façon sûre. Pour un automate, cela se traduit par l’authentification sur les fonctions d’écriture et de programmation, des firmwares signés, la désactivation des protocoles inutiles et des journaux exploitables.',
+          'L’annexe I, partie II, fixe le processus de gestion des vulnérabilités : établir une nomenclature logicielle (SBOM) dans un format lisible par machine (CycloneDX, SPDX) couvrant au minimum les dépendances de premier niveau, corriger sans délai, tester régulièrement, publier les vulnérabilités corrigées avec un avis de sécurité, adopter une politique de divulgation coordonnée (CVD) avec un point de contact, et distribuer gratuitement les correctifs de sécurité.',
+          'La période de support est le point le plus sensible pour l’OT : le fabricant doit la fixer en fonction de la durée d’utilisation attendue du produit, avec un minimum de cinq ans, et l’indiquer clairement au moment de l’achat. Un automate conçu pour tourner 20 ans ne peut pas afficher deux ans de correctifs. Chaque mise à jour de sécurité publiée reste disponible au moins dix ans. Le parallèle avec IEC 62443 est direct : 4-1 (cycle de développement sécurisé) couvre l’essentiel de la partie II, 4-2 (exigences techniques des composants) l’essentiel de la partie I.',
+        ],
+        keyPoints: [
+          'Annexe I partie I : secure by default, pas de vulnérabilité connue, journaux, mises à jour sûres.',
+          'Annexe I partie II : SBOM lisible par machine, CVD, avis de sécurité, correctifs gratuits.',
+          'Période de support ≥ 5 ans, alignée sur la durée d’usage réelle ; 62443-4-1/4-2 en appui.',
+        ],
+      },
+      {
+        id: 'cra-exploitant',
+        title: 'Signalement 24 h et impact pour l’exploitant',
+        duration: '9 min',
+        body: [
+          'Depuis le 11 septembre 2026, le fabricant qui a connaissance d’une vulnérabilité activement exploitée ou d’un incident grave affectant la sécurité de son produit doit le signaler via la plateforme unique de signalement de l’ENISA, au CSIRT coordinateur de son État (le CERT-FR en France) : alerte précoce sous 24 h, notification détaillée sous 72 h, puis rapport final au plus tard 14 jours après la mise à disposition d’un correctif (un mois pour un incident grave). Il informe aussi les utilisateurs touchés, avec les mesures d’atténuation à appliquer. L’obligation porte sur tous les produits concernés, y compris ceux déjà installés.',
+          'Pour l’exploitant industriel, le CRA est d’abord un levier d’achat. Dans les cahiers des charges : exiger le marquage CE au titre du CRA pour les équipements livrés après décembre 2027, la période de support annoncée (et la comparer à la durée de vie de l’installation), le SBOM, le point de contact CVD et l’abonnement aux avis de sécurité. Le SBOM permet enfin de répondre en quelques minutes à la question « sommes-nous exposés à cette CVE dans telle bibliothèque ? ».',
+          'Le CRA ne remplace ni NIS2, ni IEC 62443-3-2, ni le règlement Machines (applicable en janvier 2027) : il les complète. Le parc existant (brownfield) n’est pas rétroactivement conforme — votre automate de 2015 reste ce qu’il est et relève toujours de la segmentation et de la surveillance. Attention enfin aux intégrateurs et aux équipes internes qui modifient substantiellement un produit (firmware modifié, fonctions de sécurité désactivées puis revendues) : ils endossent les obligations du fabricant. Les sanctions vont jusqu’à 15 M€ ou 2,5 % du chiffre d’affaires mondial pour le non-respect des exigences essentielles.',
+        ],
+        keyPoints: [
+          'Vulnérabilité activement exploitée : 24 h (alerte) / 72 h (notification) / 14 jours après correctif.',
+          'Exploitant : exiger CE CRA, période de support, SBOM et contact CVD dans les achats.',
+          'Pas de rétroactivité sur le parc existant ; sanctions jusqu’à 15 M€ ou 2,5 % du CA mondial.',
+        ],
+      },
+    ],
+  },
 ];

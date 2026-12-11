@@ -13,12 +13,13 @@ MITRE ATT&CK for ICS and real incidents (Stuxnet, Industroyer, TRITON, Oldsmar).
 
 ## Content
 
-- **10 course modules** (30 lessons, in French): IT/OT fundamentals, industrial protocols
+- **11 course modules** (34 lessons, in French): IT/OT fundamentals, industrial protocols
   (Modbus, DNP3, S7comm, OPC UA), landmark attacks, secure architecture, hardening,
   detection & response, standards (IEC 62443, NIS2, ATT&CK for ICS), plus deep dives on
-  **Modbus/TCP**, **OPC UA security** and **IEC 62443** implementation.
-- **Validation quizzes** (51 questions, with explained answers, target score 80%).
-- **8 hands-on labs**:
+  **Modbus/TCP**, **OPC UA security**, **IEC 62443** implementation and the
+  **Cyber Resilience Act (CRA)** applied to OT.
+- **Validation quizzes** (56 questions, with explained answers, target score 80%).
+- **9 hands-on labs**:
   - **Modbus console under attack**: simulation of a PLC over Modbus/TCP — asset inventory,
     baseline, detection of an unauthorized FC6 write, incident response (restore the tampered value + block the intruder).
   - **IT → OT pivot (attack + defense)**: replay how a phished workstation pivots to the process
@@ -39,6 +40,9 @@ MITRE ATT&CK for ICS and real incidents (Stuxnet, Industroyer, TRITON, Oldsmar).
     certificate trust, user roles, locked-down network conduit.
   - **IEC 62443 workshop**: run the full 62443-3-2 method on a flat-network plant — zones,
     named conduits, target Security Levels, and their translation into Cisco VLANs and ACLs.
+  - **Cyber Resilience Act: OT product**: as a manufacturer, take an industrial switch/gateway to
+    market — classification (class I), support period, SBOM and vulnerability monitoring,
+    24 h / 72 h / 14-day reporting of an exploited flaw, substantial modification by an integrator.
   - **Purdue zoning**: place factory assets in the right levels (0-1, 2, 3, 3.5, 4-5).
 - **Progress persistence** (AsyncStorage): lessons read, best quiz scores, labs completed.
 - **Course export**: download the full course (or a single module) as a PDF or a Word-compatible document directly from the app (Courses tab and module screens).

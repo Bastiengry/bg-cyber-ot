@@ -77,4 +77,16 @@ describe('COURSE_MODULES — structure', () => {
     expect(text).toContain('Security Level');
     expect(text).toContain('FR1');
   });
+
+  it('le module CRA couvre périmètre, classification, SBOM et signalement', () => {
+    const mod = COURSE_MODULES.find((m) => m.id === 'cra')!;
+    expect(mod).toBeDefined();
+    const text = mod.lessons.map((l) => l.body.join(' ')).join(' ');
+    expect(text).toContain('2024/2847');
+    expect(text).toContain('11 décembre 2027');
+    expect(text).toContain('classe I');
+    expect(text).toContain('SBOM');
+    expect(text).toContain('24 h');
+    expect(text).toContain('modification substantielle');
+  });
 });
