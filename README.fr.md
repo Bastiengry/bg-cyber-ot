@@ -12,13 +12,15 @@ Oldsmar).
 
 ## Contenu
 
-- **11 modules de cours** (34 leçons) en français : fondamentaux IT/OT, protocoles industriels
+- **16 modules de cours** (51 leçons) en français : fondamentaux IT/OT, protocoles industriels
   (Modbus, DNP3, S7comm, OPC UA), attaques marquantes, architecture sécurisée, durcissement,
   détection et réponse, référentiels (IEC 62443, NIS2, ATT&CK for ICS), plus des modules
-  approfondis **Modbus/TCP**, **sécurité OPC UA**, **mise en œuvre IEC 62443** et
+  approfondis **Modbus/TCP**, **sécurité OPC UA**, **mise en œuvre IEC 62443**, **S7comm et
+  PROFINET**, **DNP3 et IEC 60870-5-104**, **BACnet et MQTT (GTB/IIoT)**, **sécurité matérielle
+  des automates et IHM**, **télémaintenance et accès distants**, et le
   **Cyber Resilience Act (CRA)** appliqué à l'OT.
-- **Quiz de validation** (56 questions, corrigé commenté, objectif 80 %).
-- **9 ateliers pratiques** :
+- **Quiz de validation** (82 questions, corrigé commenté, objectif 80 %).
+- **11 ateliers pratiques** :
   - **Console Modbus sous attaque** : simulation d'un PLC en Modbus/TCP — inventaire, baseline,
     détection d'une écriture FC6 non autorisée, réponse (restauration de la valeur altérée + blocage de l'intrus).
   - **Pivot IT → OT (attaque + défense)** : rejouez la façon dont un poste bureautique compromis
@@ -46,6 +48,14 @@ d'authentification, injection de commandes, dégivrage forcé sans limite — pu
     vulnérabilités, signalement 24 h / 72 h / 14 jours d'une faille exploitée, modification substantielle
     par un intégrateur.
   - **Zonage Purdue** : replacer les actifs d'une usine dans les bons niveaux (0-1, 2, 3, 3.5, 4-5).
+  - **Triton : désarmer le système qui sauve (attaque + défense)** : rejouez l'attaque de 2017 contre
+    un SIS Triconex — compromission du poste d'ingénierie, implant sur le contrôleur de sécurité,
+    crash du processus TsHi qui a révélé l'affaire — puis construisez l'architecture cyber-safety
+    (séparation DCS/SIS, surveillance des sessions TriStation).
+  - **S7comm : STOP sans mot de passe (attaque + défense)** : cartographiez un S7-1500 (port 102),
+    lisez ses DB sans identifiants, rejouez un arrêt CPU non authentifié — puis fermez les portes :
+    niveaux de protection TIA Portal, intégrité de connexion, PUT/GET restreints, clé RUN/PROGRAM
+    et ACL Cisco réservant le port 102 à l'ingénierie.
 - **Progression persistée** localement (AsyncStorage) : leçons lues, meilleurs scores, ateliers
   terminés.
 - **Export du cours** : téléchargez le cours complet (ou un seul module) en PDF ou en document

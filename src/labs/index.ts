@@ -9,6 +9,8 @@ import ZonageLab from '@/labs/zonage-lab';
 import OpcUaLab from '@/labs/opcua-lab';
 import Zones62443Lab from '@/labs/zones62443-lab';
 import CraLab from '@/labs/cra-lab';
+import TritonLab from '@/labs/triton-lab';
+import S7CommLab from '@/labs/s7comm-lab';
 
 /** Atelier scénarisé : se termine sans score. */
 export type ScenarioLabEntry = { kind: 'scenario'; Component: ComponentType<{ onCompleted: () => void }> };
@@ -27,6 +29,8 @@ export const LAB_COMPONENTS: Record<string, LabEntry> = {
   opcua: { kind: 'scenario', Component: OpcUaLab },
   zones62443: { kind: 'scenario', Component: Zones62443Lab },
   cra: { kind: 'scenario', Component: CraLab },
+  triton: { kind: 'scenario', Component: TritonLab },
+  s7comm: { kind: 'scenario', Component: S7CommLab },
 };
 
 export function getLabEntry(id: string | undefined): LabEntry | undefined {

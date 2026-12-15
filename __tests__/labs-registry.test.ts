@@ -12,6 +12,8 @@ const LAB_TO_FILE: Record<string, string> = {
   opcua: 'opcua-lab',
   zones62443: 'zones62443-lab',
   cra: 'cra-lab',
+  triton: 'triton-lab',
+  s7comm: 's7comm-lab',
 };
 
 describe('LABS — registre des ateliers', () => {

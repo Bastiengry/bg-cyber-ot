@@ -765,4 +765,348 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     explanation:
       'Modifier substantiellement un produit ou le commercialiser sous son nom fait endosser les obligations de fabricant : évaluation de conformité, marquage CE, gestion des vulnérabilités, période de support et signalement 24 h.',
   },
+
+  {
+    id: 'q-s7-1',
+    moduleId: 's7comm-profinet',
+    prompt: 'Sur quel port TCP communique le protocole S7comm des automates Siemens ?',
+    options: ['502', '102', '2404', '44818'],
+    answerIndex: 1,
+    explanation:
+      'Le port 102 (ISO-on-TCP puis COTP/S7comm) est le canal d\u2019ingénierie et de supervision des automates Siemens. Modbus/TCP = 502, IEC 104 = 2404, EtherNet/IP = 44818.',
+  },
+  {
+    id: 'q-s7-2',
+    moduleId: 's7comm-profinet',
+    prompt: 'Que signifie un automate S7-1500 configuré au niveau de protection 1 ?',
+    options: [
+      'Lecture seule sans identifiants',
+      'Accès complet sans authentification (réglage par défaut)',
+      'Authentification requise pour toute écriture',
+      'Protection contre la copie des blocs',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Le niveau 1 est celui d\u2019un automate livré sans configuration de protection : lecture, écriture et fonctions d\u2019ingénierie sans identifiants. Les niveaux supérieurs introduisent l\u2019authentification et l\u2019intégrité.',
+  },
+  {
+    id: 'q-s7-3',
+    moduleId: 's7comm-profinet',
+    prompt: 'Quelle commande S7comm/s7comm-plus arrête un CPU sans erreur ni crash ?',
+    options: ['PLC_STOP', 'DB_WRITE', 'SZL_READ', 'WarmRestart'],
+    answerIndex: 0,
+    explanation:
+      'La fonction d\u2019arrêt (PLC_STOP en s7comm-plus) met le CPU en STOP proprement : la ligne s\u2019arrête net, sans alarme réseau — démonstration classique de l\u2019arrêt non authentifié.',
+  },
+  {
+    id: 'q-s7-4',
+    moduleId: 's7comm-profinet',
+    prompt: 'Dans TIA Portal, quelles protections empêchent concrètement un arrêt ou un téléchargement non authentifié ?',
+    options: [
+      'Renommer les DB et masquer les blocs',
+      'Désactiver le serveur web intégré',
+      'Niveau de protection avec authentification, intégrité de connexion, PUT/GET restreint',
+      'Un pare-feu applicatif entre la supervision et l\u2019automate',
+    ],
+    answerIndex: 2,
+    explanation:
+      'La protection vit côté automate : niveau exigeant une authentification, intégrité de la connexion qui rejette les clients non légitimes, et restriction PUT/GET. Le reste est complémentaire, pas suffisant.',
+  },
+  {
+    id: 'q-s7-5',
+    moduleId: 's7comm-profinet',
+    prompt: 'Quelle règle de pare-feu structure la défense autour du port 102 ?',
+    options: [
+      'Rate-limit le port 102',
+      'Autoriser le 102 uniquement depuis le poste d\u2019ingénierie déclaré, refuser le reste et journaliser',
+      'Ouvrir le 102 à tout le VLAN de maintenance',
+      'Bloquer le 102 uniquement depuis Internet',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Un rate-limit ralentit sans empêcher un STOP ; le VLAN de maintenance complet est la faille rejouée dans le lab. Seul le canal d\u2019ingénierie déclaré doit joindre le 102, chaque refus étant journalisé.',
+  },
+  {
+    id: 'q-dnp3-1',
+    moduleId: 'dnp3-iec104',
+    prompt: 'Quels sont les ports TCP par défaut de DNP3 et IEC 60870-5-104 ?',
+    options: ['20000 et 2404', '102 et 502', '47808 et 44818', '20000 et 44818'],
+    answerIndex: 0,
+    explanation:
+      'DNP3 utilise TCP/20000, IEC 60870-5-104 utilise TCP/2404. Les retenir aide à lire les captures et les règles de pare-feu des réseaux électriques.',
+  },
+  {
+    id: 'q-dnp3-2',
+    moduleId: 'dnp3-iec104',
+    prompt: 'Que couvrent les classes de données DNP3 (0, 1, 2, 3) ?',
+    options: [
+      'Classe 0 : données statiques ; classes 1-3 : évènements horodatés par priorité',
+      'Classe 0 : commandes ; classes 1-3 : alarmes',
+      'Quatre niveaux de chiffrement',
+      'Quatre profils d\u2019attaquant selon IEC 62443',
+    ],
+    answerIndex: 0,
+    explanation:
+      'La classe 0 porte l\u2019état statique interrogé en polling ; les classes 1 à 3 portent les évènements horodatés, remontés par priorité, éventuellement en réponses spontanées (unsolicited).',
+  },
+  {
+    id: 'q-dnp3-3',
+    moduleId: 'dnp3-iec104',
+    prompt: 'Quelle extension de sécurité normalisée existe pour IEC 60870-5-104 ?',
+    options: ['IEC 62351 (104 via TLS)', 'DNP3 Secure Authentication', 'WPA3-Entreprise', 'NIST 800-82 rev. 3'],
+    answerIndex: 0,
+    explanation:
+      'IEC 62351, partie 6, définit « 104 TLS ». DNP3-SA est son équivalent côté DNP3 ; WPA3 et le NIST 800-82 ne normalisent pas le protocole lui-même.',
+  },
+  {
+    id: 'q-dnp3-4',
+    moduleId: 'dnp3-iec104',
+    prompt: 'Comment Industroyer (Ukraine, 2016) a-t-il combiné IEC 104 et IEC 101 ?',
+    options: [
+      'Le 104 pour chiffrer le SCADA, le 101 pour voler les journaux',
+      'Le 104 pour ouvrir des disjoncteurs, le 101 sur les liaisons série pour empêcher la re fermeture',
+      'Le 101 pour lancer le malware, le 104 pour le propager',
+      'Les deux protocoles ont servi à injecter des mesures fausses',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Le malware a parlé IEC 104 vers les sous-stations pour ouvrir des disjoncteurs, puis IEC 101 sur les liaisons descendantes pour empêcher les télé-relais de re fermer : une attaque orchestrée sur deux couches du même standard.',
+  },
+  {
+    id: 'q-dnp3-5',
+    moduleId: 'dnp3-iec104',
+    prompt: 'Sur un parc hérité qui ne supporte ni 104 TLS ni DNP3-SA, quelle compensation structurelle s\u2019impose ?',
+    options: [
+      'Filtrage strict par liste blanche de sources + détection des télécommandes anormales',
+      'Rate-limit des trames ASDU',
+      'Changement des IOA pour obscurcir la cartographie',
+      'Migration complète du SCADA',
+    ],
+    answerIndex: 0,
+    explanation:
+      'Sans sécurité protocolaire, la défense est architecturale : seul le maître légitime parle aux outstations (liste blanche, rogue master refusé et alerté), avec détection des commandes hors fenêtre ou hors procédure.',
+  },
+  {
+    id: 'q-bac-1',
+    moduleId: 'bacnet-mqtt',
+    prompt: 'Sur quel port UDP fonctionne BACnet/IP ?',
+    options: ['47808', '502', '8883', '20000'],
+    answerIndex: 0,
+    explanation:
+      'BACnet/IP utilise UDP/47808 avec des broadcasts (Who-Is/I-Am) pour la découverte — un réseau plat par construction, donc à segmenter.',
+  },
+  {
+    id: 'q-bac-2',
+    moduleId: 'bacnet-mqtt',
+    prompt: 'Quel mécanisme BACnet peut relier involontairement la GTB à d\u2019autres réseaux ?',
+    options: ['BBMD (propagation des broadcasts entre sous-réseaux)', 'ASDU', 'Select-before-operate', 'QoS 2'],
+    answerIndex: 0,
+    explanation:
+      'Le BBMD propage les broadcasts BACnet entre sous-réseaux, et le mode Foreign Device permet de rejoindre une GTB à distance : deux mécanismes à cartographier et restreindre strictement.',
+  },
+  {
+    id: 'q-bac-3',
+    moduleId: 'bacnet-mqtt',
+    prompt: 'En MQTT, quel rôle joue le broker ?',
+    options: [
+      'Il chiffre automatiquement tous les messages',
+      'Il centralise les publications et les distribue aux abonnés par topic',
+      'Il découvre les équipements par broadcast',
+      'Il signe les firmwares des passerelles',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Le broker est le point central du modèle publish/subscribe : quiconque contrôle le broker (ou s\u2019y abonne sans ACL) voit tout le flux — d\u2019où l\u2019importance de l\u2019authentification, du TLS et des ACL par topic.',
+  },
+  {
+    id: 'q-bac-4',
+    moduleId: 'bacnet-mqtt',
+    prompt: 'Quelle qualité de service MQTT garantit la livraison « exactement une fois » ?',
+    options: ['QoS 0', 'QoS 1', 'QoS 2', 'Retained'],
+    answerIndex: 2,
+    explanation:
+      'QoS 2 = exactement une fois (handshake complet), QoS 1 = au moins une fois (risque de doublons), QoS 0 = au plus une fois (sans garantie). Retained est un flag de message, pas un QoS.',
+  },
+  {
+    id: 'q-bac-5',
+    moduleId: 'bacnet-mqtt',
+    prompt: 'Une passerelle IIoT publie des données de procédé vers un cloud avec un mot de passe partagé stocké dans le firmware. Quel est le risque principal ?',
+    options: [
+      'Une latence accrue du procédé',
+      'Une exfiltration permanente et un compte réutilisable si le firmware fuite',
+      'Un échec de restauration des sauvegardes',
+      'Rien : la télémétrie est toujours inoffensive',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Secret partagé dans le firmware + flux sortant permanent = exfiltration de données et point d\u2019entrée potentiel. La règle : flux déclaré, TLS, compte nominatif, contenu limité, secrets hors firmware.',
+  },
+  {
+    id: 'q-plc-1',
+    moduleId: 'plc-ihm-durcissement',
+    prompt: 'Sur un automate, que bloque la clé physique en position RUN ?',
+    options: [
+      'Toute communication réseau',
+      'La reprogrammation et le forçage depuis l\u2019extérieur',
+      'La lecture des données de process',
+      'Le redémarrage du CPU',
+    ],
+    answerIndex: 1,
+    explanation:
+      'En RUN, l\u2019automate exécute son programme sans accepter de reprogrammation ni de forçage ; en PROGRAM, tout est possible. C\u2019est un contrôle gratuit, à combiner avec la protection logicielle du projet.',
+  },
+  {
+    id: 'q-plc-2',
+    moduleId: 'plc-ihm-durcissement',
+    prompt: 'Qu\u2019est-ce qu\u2019un « kiosk breakout » sur une IHM ?',
+    options: [
+      'Une mise à jour du mode kiosque',
+      'Le contournement du mode application unique pour obtenir un bureau Windows complet',
+      'Un redémarrage automatique de l\u2019IHM',
+      'Le verrouillage du clavier tactile',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Via clavier virtuel, boîtes de dialogue « Ouvrir » ou raccourcis oubliés, on quitte l\u2019application unique et on obtient un Windows complet sur le réseau OT. À tester, pas à supposer impossible.',
+  },
+  {
+    id: 'q-plc-3',
+    moduleId: 'plc-ihm-durcissement',
+    prompt: 'Quelle mesure limite le risque USB sur les postes OT ?',
+    options: [
+      'Une affiche interdisant les clés personnelles',
+      'Une liste blanche USB (device control) avec clés chiffrées répertoriées',
+      'Désactiver l\u2019antivirus pour accélérer les transferts',
+      'Autoriser uniquement les clés du salon professionnel',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Le device control en liste blanche avec clés chiffrées répertoriées est le seul contrôle vérifiable ; une affiche n\u2019empêche pas le branchement, et l\u2019origine d\u2019une clé ne garantit rien (salons inclus).',
+  },
+  {
+    id: 'q-plc-4',
+    moduleId: 'plc-ihm-durcissement',
+    prompt: 'Quel usage convient aux capteurs LoRaWAN en environnement industriel ?',
+    options: [
+      'Piloter les vannes critiques du procédé',
+      'Transmettre des mesures non critiques, avec serveur réseau isolé',
+      'Remplacer le Wi-Fi d\u2019ingénierie',
+      'Journaliser les accès opérateurs',
+    ],
+    answerIndex: 1,
+    explanation:
+      'LoRaWAN a une sécurité applicative faible (clés réseau partagées, pas de chiffrement de bout en bout par défaut) : réservé aux mesures non sensibles, serveur isolé, jamais de commande d\u2019actionneur sans authentification forte.',
+  },
+  {
+    id: 'q-plc-5',
+    moduleId: 'plc-ihm-durcissement',
+    prompt: 'Pourquoi consigner et fermer les armoires d\u2019automates ?',
+    options: [
+      'Pour l\u2019étanchéité IP des armoires',
+      'Parce qu\u2019un port console ou un port USB accessible à une porte ouverte est un accès d\u2019administration physique',
+      'Pour limiter le bruit des ventilateurs',
+      'Parce que le firmware exige une fermeture',
+    ],
+    answerIndex: 1,
+    explanation:
+      'L\u2019accès physique est un accès administrateur : port console, USB de service, carte mémoire, clé physique. Une armoire fermée et consignée transforme deux minutes de mainmise en tentative visible.',
+  },
+  {
+    id: 'q-tele-1',
+    moduleId: 'telemaintenance',
+    prompt: 'Quel incident célèbre est passé par un accès de télémaintenance avec mot de passe partagé ?',
+    options: [
+      'Stuxnet (Natanz, 2010)',
+      'Oldsmar — traitement d\u2019eau (2021)',
+      'Industroyer (Ukraine, 2016)',
+      'Triton (Arabie saoudite, 2017)',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Oldsmar (2021) : un attaquant a utilisé un logiciel de partage d\u2019écran de télémaintenance avec un mot de passe partagé pour tenter de modifier le dosage chimique. Stuxnet est passé par USB, Industroyer et Triton par des réseaux internes.',
+  },
+  {
+    id: 'q-tele-2',
+    moduleId: 'telemaintenance',
+    prompt: 'Quelles sont les trois questions clés d\u2019un audit des accès distants OT ?',
+    options: [
+      'Compte nominatif ou partagé ? MFA ? Accès permanent ou fenêtre ?',
+      'Bande passante ? IPv4 ou IPv6 ? Chaîne de certificats ?',
+      'Windows ou Linux ? VPN ou MPLS ? WPA2 ou WPA3 ?',
+      'Antivirus présent ? Sauvegardes ? Journalisation locale ?',
+    ],
+    answerIndex: 0,
+    explanation:
+      'Identité (nominatif ?), authentification (MFA ?), fenêtre d\u2019ouverture (permanence ?). Trois réponses « partagé / mot de passe seul / permanent » décrivent la vulnérabilité la plus rentable du site.',
+  },
+  {
+    id: 'q-tele-3',
+    moduleId: 'telemaintenance',
+    prompt: 'Quelle architecture d\u2019accès distant OT est correcte ?',
+    options: [
+      'VPN permanent du prestataire vers le VLAN des automates',
+      'Bastion OT en DMZ industrielle avec MFA, comptes temporaires nominatifs et enregistrement de session',
+      'TeamViewer installé directement sur les IHM',
+      'Modem 4G dédié dans l\u2019armoire électrique',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Le prestataire passe par un bastion durci (MFA, compte créé pour l\u2019intervention, session enregistrée) et n\u2019accède qu\u2019au périmètre nécessaire. VPN permanent, outils grand public directs et modems oubliés sont les anti-patterns classiques.',
+  },
+  {
+    id: 'q-tele-4',
+    moduleId: 'telemaintenance',
+    prompt: 'Que doit prévoir le contrat d\u2019un prestataire qui intervient sur le réseau OT ?',
+    options: [
+      'Rien, tant que le VPN est chiffré',
+      'Matériel déclaré et scanné à l\u2019entrée, comptes nominatifs, fenêtres de maintenance, journalisation des sessions',
+      'Un accès administrateur permanent pour les urgences',
+      'L\u2019installation d\u2019un outil de prise en main de son choix',
+    ],
+    answerIndex: 1,
+    explanation:
+      'La règle s\u2019écrit contractuellement : matériel scanné à l\u2019entrée/sortie, identités nominatives, interventions sur fenêtres déclarées, sessions journalisées. Un accès permanent « pour les urgences » est un piège.',
+  },
+  {
+    id: 'q-tele-5',
+    moduleId: 'telemaintenance',
+    prompt: 'Où doivent transiter les projets d\u2019automates et d\u2019IHM mis à jour ?',
+    options: [
+      'Par mail au format compressé',
+      'Par un circuit contrôlé : PC de maintenance dédié, clés chiffrées en liste blanche, scan avant/après',
+      'Par un partage bureautique communal',
+      'Par une clé USB quelconque, le poste d\u2019ingénierie est protégé',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Le poste d\u2019ingénierie non géré sans EDR reste une cible (Stuxnet l\u2019a prouvé) : PC de maintenance dédiés et gérés, clés chiffrées en liste blanche, scans avant/après intervention.',
+  },
+  {
+    id: 'q-detec-6',
+    moduleId: 'detection-reponse',
+    prompt: 'Quelle sauvegarde est indispensable pour restaurer un automate après un ransomware ?',
+    options: [
+      'Une sauvegarde du serveur de messagerie',
+      'Une copie hors ligne des programmes automates, projets IHM et configurations réseau',
+      'Un export CSV des données de production',
+      'Une image du poste bureautique du chef d\u2019atelier',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Un PRA OT couvre les programmes des automates, les projets d\u2019IHM et les configurations des équipements réseau — avec une copie hors ligne inaccessible depuis le réseau, donc inchiffrable.',
+  },
+  {
+    id: 'q-ref-6',
+    moduleId: 'referentiels',
+    prompt: 'Quels sont les délais de notification NIS2 pour un incident significatif ?',
+    options: [
+      '7 jours puis 30 jours',
+      '24 h (alerte précoce), 72 h (notification détaillée), 1 mois (rapport final)',
+      '48 h puis 2 semaines',
+      'Aucun délai : la notification est facultative',
+    ],
+    answerIndex: 1,
+    explanation:
+      'NIS2 impose une alerte précoce sous 24 h, une notification d\u2019incident détaillée sous 72 h et un rapport final sous un mois, auprès de l\u2019autorité nationale (l\u2019ANSSI en France).',
+  },
 ];

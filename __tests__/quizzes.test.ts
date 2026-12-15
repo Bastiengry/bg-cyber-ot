@@ -42,7 +42,7 @@ describe('QUIZ_QUESTIONS — structure', () => {
   });
 
   it('les nouveaux modules protocoles/normes ont au moins 5 questions', () => {
-    for (const moduleId of ['modbus-tcp', 'opc-ua', 'iec-62443', 'cra']) {
+    for (const moduleId of ['modbus-tcp', 'opc-ua', 'iec-62443', 'cra', 's7comm-profinet', 'dnp3-iec104', 'bacnet-mqtt', 'plc-ihm-durcissement', 'telemaintenance']) {
       const count = QUIZ_QUESTIONS.filter((q) => q.moduleId === moduleId).length;
       expect(count).toBeGreaterThanOrEqual(5);
     }

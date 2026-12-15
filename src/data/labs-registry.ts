@@ -70,4 +70,18 @@ export const LABS: readonly LabMeta[] = [
     subtitle: 'Classer, supporter, SBOM, signalement 24 h : menez un produit industriel jusqu’au marquage CE',
     tag: 'Réglementation',
   },
+  {
+    id: 'triton',
+    emoji: '☢️',
+    title: 'Triton : désarmer le système qui sauve',
+    subtitle: 'Cyber-safety : rejouez l’attaque contre un SIS, puis construisez la défense',
+    tag: 'Cyber-safety',
+  },
+  {
+    id: 's7comm',
+    emoji: '⚙️',
+    title: 'S7comm : STOP sans mot de passe',
+    subtitle: 'Cartographier un S7-1500, arrêt CPU non authentifié, protections Siemens + ACL',
+    tag: 'Protocoles',
+  },
 ] as const;

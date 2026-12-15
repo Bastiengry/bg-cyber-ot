@@ -339,6 +339,21 @@ export const COURSE_MODULES: CourseModule[] = [
           'Les PC de maintenance sont un vecteur d\u2019attaque majeur : les encadrer.',
         ],
       },
+      {
+        id: 'pra-pca-ot',
+        title: 'Ransomware en OT : reprendre la main (PRA/PCA)',
+        duration: '10 min',
+        body: [
+          'Un PRA OT ne se r\u00e9sume pas \u00e0 des sauvegardes de serveurs : il faut aussi les programmes des automates (projets TIA Portal, Unity Pro, Studio 5000), les projets d\u2019IHM, les configurations des switches et pare-feux, et les firmwares r\u00e9f\u00e9renc\u00e9s. R\u00e8gle 3-2-1-1-0 adapt\u00e9e \u00e0 l\u2019OT : trois copies, deux supports, une hors site, une hors ligne (inaccessible depuis le r\u00e9seau, donc inchiffrable par un ransomware), z\u00e9ro erreur v\u00e9rifi\u00e9e par des tests de restauration r\u00e9els sur environnement propre.',
+          'La reprise s\u2019organise par proc\u00e9d\u00e9, pas par serveur : identifier les lignes critiques, pr\u00e9voir leur red\u00e9marrage s\u00e9quentiel avec v\u00e9rification d\u2019int\u00e9grit\u00e9 des programmes (checksums, comparaison au projet de r\u00e9f\u00e9rence), et assumer un fonctionnement en mode d\u00e9grad\u00e9 ou manuel le temps de la remise en conformit\u00e9. Rebrancher un poste infect\u00e9 \u00ab pour voir \u00bb est le meilleur moyen de rechiffrer le parc d\u00e9j\u00e0 restaur\u00e9 : on ne restaure que depuis des m\u00e9dias valid\u00e9s et des machines reconstruites.',
+          'Le PCA (continuit\u00e9) se distingue du PRA (retour \u00e0 la normale) : pouvez-vous piloter la ligne en manuel, consigner par papier, contr\u00f4ler localement sans SCADA ? \u00c7a se r\u00e9p\u00e8te comme un exercice incendie. Danfoss et Colonial Pipeline l\u2019ont montr\u00e9 : ceux qui s\u2019en sortent le mieux sont ceux qui ont pr\u00e9par\u00e9 et test\u00e9 leur mode d\u00e9grad\u00e9, pas ceux qui ont le meilleur antivirus.',
+        ],
+        keyPoints: [
+          'Sauvegarder aussi les programmes automates, IHM et configurations r\u00e9seau : une copie hors ligne.',
+          'Reprise par proc\u00e9d\u00e9 critique, int\u00e9grit\u00e9 v\u00e9rifi\u00e9e, restauration uniquement depuis des m\u00e9dias valid\u00e9s.',
+          'Mode d\u00e9grad\u00e9 et pilotage manuel test\u00e9s r\u00e9guli\u00e8rement : le vrai PCA.',
+        ],
+      },
     ],
   },
   {
@@ -389,6 +404,21 @@ export const COURSE_MODULES: CourseModule[] = [
           'NIS2 : gouvernance formelle, notification 24 h / 72 h, supply chain.',
           'Exercices de crise exigés ; responsabilité de la direction.',
           'La conformité ne remplace pas la sécurité : elle l\u2019encadre.',
+        ],
+      },
+      {
+        id: 'nis2-notification',
+        title: 'NIS2 : entités, obligations et notification',
+        duration: '8 min',
+        body: [
+          'NIS2 distingue deux populations : les entités essentielles (EE) et les entités importantes (EI), classées par secteur et par taille. Énergie, eau, santé, transport, chimie, déchets, agroalimentaire, fabrication de produits critiques, mais aussi fournisseurs numériques. En France, la transposition est pilotée avec l\u2019ANSSI comme autorité nationale de cybersécurité. Un site industriel de taille moyenne dans l\u2019énergie, l\u2019eau ou la chimie a de fortes chances d\u2019être concerné.',
+          'Les obligations tiennent en deux piliers : d\u2019une part des mesures de gestion des risques proportionnées (analyse de risques, politique de sécurité approuvée par la direction, gestion des incidents, continuité, chaîne d\u2019approvisionnement, sécurité des réseaux et de l\u2019information) ; d\u2019autre part la notification des incidents significatifs à l\u2019autorité nationale (l\u2019ANSSI, via le CERT-FR en France) : alerte précoce sous 24 heures, notification détaillée sous 72 heures, rapport final sous un mois. La direction est personnellement responsable.',
+          'Les sanctions sont dissuasives : jusqu\u2019à 10 M€ ou 2 % du chiffre d\u2019affaires mondial pour les entités essentielles (7 M€ ou 1,4 % pour les importantes), plus les audits et injonctions de l\u2019autorité. Concrètement pour un ingénieur OT : tenir la cartographie à jour, documenter les incidents même mineurs, connaître la procédure de notification de son entreprise et participer aux exercices de crise que NIS2 exige des entités essentielles.',
+        ],
+        keyPoints: [
+          'EE/EI par secteur et taille : la majorité des sites industriels importants sont visés.',
+          'Notification ANSSI : 24 h alerte précoce, 72 h notification détaillée, 1 mois rapport final.',
+          'Sanctions jusqu\u2019à 10 M€ ou 2 % du CA mondial ; responsabilité personnelle des dirigeants.',
         ],
       },
     ],
@@ -621,6 +651,277 @@ export const COURSE_MODULES: CourseModule[] = [
           'Vulnérabilité activement exploitée : 24 h (alerte) / 72 h (notification) / 14 jours après correctif.',
           'Exploitant : exiger CE CRA, période de support, SBOM et contact CVD dans les achats.',
           'Pas de rétroactivité sur le parc existant ; sanctions jusqu’à 15 M€ ou 2,5 % du CA mondial.',
+        ],
+      },
+    ],
+  },
+
+  {
+    id: 's7comm-profinet',
+    title: 'S7comm et PROFINET',
+    subtitle: 'Le monde Siemens : port 102, arrêt CPU non authentifié et durcissement TIA',
+    emoji: '⚙️',
+    level: 'Intermédiaire',
+    lessons: [
+      {
+        id: 's7comm-protocole',
+        title: 'S7comm : comment parle un automate Siemens',
+        duration: '9 min',
+        body: [
+          'Sur TCP/102, la pile est ISO-on-TCP puis COTP, avec des TSAP qui identifient la fonction (02 pour la communication PG/ingénierie, 03 pour les OP/IHM). Au-dessus, S7comm porte les requêtes : lecture et écriture de zones (DB,entrées, sorties, mérites), lecture d\u2019informations système (SZL), fonctions de blocs, et pour les S7-1200/1500 s7comm-plus. C\u2019est ce canal qu\u2019empruntent STEP 7 et TIA Portal — et que détournent les outils d\u2019audit comme les outils d\u2019attaque (snap7, Plcscan).',
+          'Point historique central : S7comm classique n\u2019embarque aucune authentification ni chiffrement. La sécurité repose intégralement sur ce que l\u2019automate accepte de faire, réglé par le niveau de protection du projet et les restrictions de communication (PUT/GET). Un automate livré avec ses valeurs par défaut répond à tout le monde, et l\u2019histoire des ICS est remplie d\u2019arrêts non authentifiés documentés par les chercheurs.',
+          's7comm-plus, introduit avec les S7-1200/1500, ajoute des structures d\u2019objets et un mécanisme de protection d\u2019intégrité avec authentification, mais il reste rétrocompatible et désactivable : sur un parc réel, vous rencontrerez les deux protocoles, souvent sur le même automate. Le port 102 n\u2019est donc jamais un port \u00ab anodin de supervision \u00bb : c\u2019est le canal de maîtrise de l\u2019automate.',
+        ],
+        keyPoints: [
+          'Port 102 : ISO-on-TCP, COTP, TSAP (02 ingénierie), puis S7comm / s7comm-plus.',
+          'S7comm classique n\u2019authentifie rien : la protection vit côté automate (niveau, PUT/GET).',
+          'C\u2019est le canal de STEP 7/TIA Portal — et donc le premier objectif d\u2019un attaquant Siemens.',
+        ],
+      },
+      {
+        id: 's7-fonctions-critiques',
+        title: 'Ce qu\u2019un attaquant fait sur le port 102',
+        duration: '8 min',
+        body: [
+          'Scénario 1, le plus simple : lire. DB de process, SZL (référence, firmware, état, liste des blocs) : un inventaire complet du projet sans identifiants sur un automate au niveau de protection 1. Scénario 2 : écrire. Modifier une valeur de consigne dans une DB, exactement comme le ferait la supervision — l\u2019attaque la plus discrète du monde OT, indiscernable d\u2019un opérateur légitime.',
+          'Scénario 3, le plus brutal : commander le CPU. La fonction d\u2019arrêt (PLC_STOP en s7comm-plus) met le automate en STOP sans crash, sans alarme réseau, sans erreur : la ligne s\u2019arrête net et redémarrer exige une intervention. Le kit PIPEDREAM/INCONTROLLER a démontré le même niveau de maîtrise sur d\u2019autres constructeurs, et les démonstrations d\u2019arrêt non authentifié circulent depuis des années dans la recherche.',
+          'Scénario 4, le plus durable : reprogrammer. Télécharger un bloc modifié (download) ou un projet complet transforme l\u2019automate en cheval de Troie persistant — c\u2019est le schéma Stuxnet sans la clé USB. Chacun de ces scénarios laisse des traces différentes : c\u2019est le sujet de la leçon durcissement, mais retenez que lire, écrire, arrêter et reprogrammer sont quatre niveaux de gravité, pas quatre attaques différentes.',
+        ],
+        keyPoints: [
+          'Lire, écrire, arrêter (PLC_STOP), reprogrammer : quatre niveaux de compromission.',
+          'L\u2019écriture de DB est indiscernable d\u2019un opérateur légitime : d\u2019où le contrôle d\u2019accès réseau.',
+          'La reprogrammation = persistance durable, schéma Stuxnet sans clé USB.',
+        ],
+      },
+      {
+        id: 's7-durcissement',
+        title: 'Durcir un parc Siemens : TIA Portal et au-delà',
+        duration: '9 min',
+        body: [
+          'Dans TIA Portal, Propriétés CPU > Protection et sécurité : quitter \u00ab accès complet \u00bb pour un niveau exigeant une authentification, activer l\u2019intégrité de la connexion (qui rejette les clients non légitimes et les manipulations), restreindre l\u2019accès PUT/GET aux partenaires explicitement configurés (il n\u2019est utile que pour les compatibilités héritées), et protéger les blocs de know-how. C\u2019ôté logiciel. C\u2019ôté matériel : la clé physique Run/Program/Remote bloque la reprogrammation hors fenêtre d\u2019ingénierie, et l\u2019armoire doit être fermée à clé.',
+          'C\u2019ôté réseau : le port 102 ne doit être joignable que depuis le serveur ou poste d\u2019ingénierie déclaré (ACL, pare-feu de zone au sens IEC 62443-3-2), avec journalisation des refus. Une écriture ou un download depuis une source non répertoriée doit être une alerte de niveau critique. Les IDS OT ont des signatures S7comm : écrire, arrêter, télécharger sont des évènements qu\u2019ils voient nativement.',
+          'Enfin le cycle : suivir les advisories Siemens (cert.siemens.com), mettre à jour les firmwares sur fenêtre d\u2019arrêt, désactiver le port web quand il ne sert pas, et documenter le niveau de protection de chaque automate dans l\u2019inventaire. Un parc Siemens durci se mesure en minutes avec un audit : niveau de protection, PUT/GET, ACL 102, clé en RUN.',
+        ],
+        keyPoints: [
+          'Protection par authentification + intégrité de connexion + PUT/GET restreint.',
+          'Clé physique en RUN en exploitation ; armoire fermée.',
+          'Port 102 réservé à l\u2019ingénierie déclarée ; écriture/download hors inventaire = alerte critique.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'dnp3-iec104',
+    title: 'DNP3 et IEC 60870-5-104',
+    subtitle: 'Les protocoles de l\u2019énergie : SCADA électrique, eau et télécommandes',
+    emoji: '⚡',
+    level: 'Avancé',
+    lessons: [
+      {
+        id: 'dnp3-architecture',
+        title: 'DNP3 : le SCADA des réseaux américains et de l\u2019eau',
+        duration: '9 min',
+        body: [
+          'DNP3 (IEEE 1815) organise un dialogue maître/outstations : le RTU ou l\u2019automate de sous-station remonte des mesures et des états, le maître (SCADA) envoie des commandes. Sur TCP/20000 (ou série), le protocole classe les données en quatre classes : la classe 0 (statique, interrogée en polling) et les classes 1 à 3 (évènements horodatés, remontées par priorité). Deux modes cohabitent : polling périodique du maître et réponses spontanées (\u00ab unsolicited \u00bb) de l\u2019outstation, ce qui optimise les liaisons bas débit comme les radios.',
+          'Côté sécurité, DNP3 prévoit DNP3 Secure Authentication (DNP3-SA, IEEE 1815-2012) : une authentification par challenge-réponse sur les commandes et les données critiques, qui aurait empêché la plupart des scénarios d\u2019usurpation de maître. En pratique, son déploiement reste inégal : beaucoup de parcs tournent en DNP3 \u00ab nu \u00bb, protégés uniquement par la segmentation et l\u2019isolation physique des liaisons.',
+          'La leçon à retenir : DNP3 est conçu pour des liaisons longues distance, souvent sur des infrastructures partagées (radios, liaisons louées). Chaque liaison qui traverse un espace non maîtrisé est un conduit IEC 62443 à chiffrer (DNP3-SA ou tunnel TLS/IPsec) et à surveiller : c\u2019est exactement le profil d\u2019attaque qu\u2019a exploité Industroyer sur le protocole cousin IEC 101.',
+        ],
+        keyPoints: [
+          'Maître/outstations, TCP/20000, classes 0-3, polling ou réponses spontanées.',
+          'DNP3 Secure Authentication existe mais reste peu déployé : beaucoup de parcs en DNP3 nu.',
+          'Liaisons longue distance = conduits à chiffrer et surveiller systématiquement.',
+        ],
+      },
+      {
+        id: 'iec104-architecture',
+        title: 'IEC 60870-5-104 : télécommandes et sous-stations européennes',
+        duration: '9 min',
+        body: [
+          'IEC 60870-5-104 (\u00ab IEC 104 \u00bb) est la variante TCP (port 2404) du standard européen IEC 60870-5. Les échanges sont des ASDU : identification du type (mesures télémétriques, états télésignalés, commandes), adresse commune (ASDU address) et adresse d\u2019objet (IOA). Le maître lance une interrogation générale (GI) pour resynchroniser sa vue, puis reçoit les évènements spontanés — le modèle mental est proche de DNP3 avec un vocabulaire différent.',
+          'Le point critique est la télécommande : en général select-before-operate (une sélection, confirmée par l\u2019outstation, puis l\u2019exécution). Ce double pas protège contre les erreurs et les pertes de trames, mais pas contre un attaquant qui tient le canal : Industroyer (Ukraine, 2016) a parlé IEC 104 pour ouvrir des disjoncteurs, puis IEC 101 sur les liaisons série descendantes pour empêcher les télé-relais de re fermer. Industroyer2 (2022) a répété l\u2019opération avec un outil plus compact.',
+          'La riposte normalisée existe : IEC 62351 (dont la partie 6 couvre 104 via TLS, \u00ab 104 TLS \u00bb) et les bonnes pratiques de segmentation (conduits dédiés maître-outstations, pas de flux traversant, bastion d\u2019administration SCADA). Mais la réalité des parcs — équipements historiques qui ne parlent que du 104 nu — impose la défense en profondeur : filtrage strict par liste blanche de sources, détection des télécommandes hors procédure, et tests de bascule avec les exploitants.',
+        ],
+        keyPoints: [
+          'IEC 104 : TCP/2404, ASDU/IOA, interrogation générale, télécommandes select-before-operate.',
+          'Industroyer 2016 et 2022 : le 104 utilisé pour ouvrir des disjoncteurs, le 101 pour bloquer la re fermeture.',
+          'IEC 62351/TLS existe ; sur les parcs hérités, segmentation + liste blanche + détection des commandes.',
+        ],
+      },
+      {
+        id: 'energie-durcissement',
+        title: 'Durcir un SCADA énergie : de la sous-station au centre de conduite',
+        duration: '8 min',
+        body: [
+          'La structure cible est simple : chaque sous-station est une zone, chaque liaison maître-outstation un conduit, le centre de conduite une zone maîtresse avec bastion. Aucun flux ne doit traverser une sous-station pour en rejoindre une autre, et l\u2019accès d\u2019ingénierie aux RTU passe par un saut contrôlé et journalisé. Les liaisons série IEC 101 n\u2019échappent pas à la règle : les convertisseurs série-IP doivent être dans des zones protégées, pas dans une baie ouverte.',
+          'C\u2019ôté protocole : activer DNP3-SA ou 104 TLS quand l\u2019équipement le supporte, sinon compenser par le filtrage strict des sources (seul le maître parle aux outstations, un \u00ab rogue master \u00bb doit être refusé et alerté) et par la détection des commandes anormales (télécommande hors fenêtre, select sans execute, GI hors planning). Les exploitants sérieux journaillisent les télécommandes et les font signer par un second opérateur pour les actions critiques.',
+          'Enfin, la gouvernance : NIS2 classe l\u2019énergie comme secteur hautement critique, la notification d\u2019incident s\u2019applique (24 h/72 h), et les exercices de crise exigés se préparent avec des scénarios réalistes — dont la perte de télécommandes. Un SCADA énergie se juge à sa capacité à continuer à conduire le réseau quand le protocole n\u2019est plus fiable : c\u2019est le plan de continuité, pas le pare-feu, qui fait la différence finale.',
+        ],
+        keyPoints: [
+          'Sous-station = zone, liaison maître-outstation = conduit, conduite = zone maîtresse avec bastion.',
+          'Rogue master refusé et alerté ; télécommandes journalisées et vérifiées.',
+          'NIS2 : énergie = secteur critique, exercices et notification 24 h/72 h obligatoires.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'bacnet-mqtt',
+    title: 'BACnet et MQTT',
+    subtitle: 'GTB/GTC et IIoT : les réseaux OT que personne ne surveille',
+    emoji: '🏢',
+    level: 'Intermédiaire',
+    lessons: [
+      {
+        id: 'bacnet-gtb',
+        title: 'BACnet et la gestion technique du bâtiment',
+        duration: '8 min',
+        body: [
+          'BACnet (ISO 16484-5) est le protocole standard de la GTB/GTC : chauffage, ventilation, éclairage, ascenseurs, contrôle d\u2019accès. Chaque équipement expose des objets (AI, AO, BI, BO, planificateurs\u2026) adressés par un numéro d\u2019instance. Sur BACnet/IP (UDP/47808), la découverte repose sur des broadcasts : Who-Is/I-Am, ReadPropertyMultiple. C\u2019est simple à mettre en œuvre — et c\u2019est précisément le problème : la GTB d\u2019un site est souvent un grand réseau plat où chaque contrôleur voit tout le monde.',
+          'Deux mécanismes aggravent l\u2019exposition : BBMD (BACnet Broadcast Management Device) propage les broadcasts entre sous-réseaux — un BBMD mal placé relie la GTB au bureau ou au Web — et le support \u00ab Foreign Device \u00bb permet de rejoindre une GTB depuis l\u2019extérieur. Des audits réguliers trouvent des GTB industrielles joignables depuis l\u2019IT, voire des équipements exposés sur Internet (recherchez \u00ab BACnet \u00bb sur les services de scan : des dizaines de milliers de réponses).',
+          'Le préjudice n\u2019est pas virtuel : une GTB compromise, c\u2019est de la fraîcheur coupée dans un datacenter, un contrôle d\u2019accès à des portes déverrouillées, une pression d\u2019air négative perdue en salle blanche, ou une usine qui s\u2019arrête parce que la climatisation des armoires électriques a été coupée. La GTB est de l\u2019OT au sens plein — traiter l\u2019atelier \u00ab bâtiment \u00bb comme un parent pauvre est une erreur classique que vous saurez repérer.',
+        ],
+        keyPoints: [
+          'BACnet/IP sur UDP/47808, objets adressés, découverte par broadcasts Who-Is.',
+          'BBMD et Foreign Device peuvent relier la GTB au reste du monde : à cartographier et restreindre.',
+          'GTB = OT à part entière : climatisation d\u2019armoires, contrôle d\u2019accès, salles blanches.',
+        ],
+      },
+      {
+        id: 'mqtt-iiot',
+        title: 'MQTT : le bus IIoT vers le cloud',
+        duration: '8 min',
+        body: [
+          'MQTT est un protocole publish/subscribe : des clients publient des messages sur des topics (usine1/ligne2/oven/temperature) auprès d\u2019un broker, et d\u2019autres clients s\u2019abonnent. Trois qualités de service (0 : au plus une fois, 1 : au moins une fois, 2 : exactement une fois), des messages \u00ab retained \u00bb qui redonnent la dernière valeur à tout nouvel abonné, des \u00ab wills \u00bb qui signalent les déconnexions : le modèle idéal pour faire remonter de la télémétrie depuis des passerelles IIoT vers un historien ou un cloud.',
+          'La sécurité MQTT tient en quatre questions que vous poserez à chaque projet : le broker exige-t-il authentification (et avec quels comptes, nominatifs ou partagés ?) ; les échanges sont-ils chiffrés (MQTT sur TLS, port 8883) ; les topics sont-ils cloisonnés par ACL (un client capteur ne doit pas pouvoir publier sur les topics de commande) ; et que contiennent réellement les messages ? Une passerelle qui publie sur un broker cloud des données de procédé, avec un mot de passe partagé écrit dans le firmware, est un exfiltrateur permanent — pas une \u00ab remontée inoffensive \u00bb.',
+          'Le piège OT classique : le projet IIoT part du service innovation, passe par le réseau bureautique (voire une clé 4G dédiée pour éviter les tracasseries), et finit par publier des données de production vers un SaaS étranger sans revue de sécurité. La bonne pratique est une revue de flux systématique : tout MQTT sortant du périmètre OT doit être déclaré, chiffré, authentifié nominativement et limité en contenu — et son broker interne cloisonné comme n\u2019importe quel serveur critique.',
+        ],
+        keyPoints: [
+          'Broker pub/sub, topics, QoS 0-2, retained/will : modèle de télémétrie IIoT.',
+          'Quatre questions : authentification, TLS, ACL par topic, contenu réel des messages.',
+          'Flux MQTT sortant = exfiltration potentielle : déclaration, chiffrement, contenu limité.',
+        ],
+      },
+      {
+        id: 'gtb-iiot-durcissement',
+        title: 'Durcir GTB et flux IIoT : la méthode',
+        duration: '8 min',
+        body: [
+          'GTB d\u2019abord : inventaire des contrôleurs et des protocoles (BACnet, Modbus, KNX, M-Bus), création d\u2019une zone GTB dédiée, suppression des BBMD non justifiés, interdiction des Foreign Devices, et filtrage strict des broadcasts inter-zones. Les consoles de GTB (les \u00ab front-ends \u00bb) sont des serveurs Windows : elles suivent le durcissement standard, avec des comptes nominatifs et des journaux remontés — elles sont historiquement parmi les machines les plus compromises des sites.',
+          'IIoT ensuite : cartographier chaque passerelle connectée (qu\u2019elle publie, où, avec quel compte), imposer TLS et authentification nominative, cloisonner les topics par ACL, et préférer un broker interne à une connexion directe équipement-cloud. Les clés et mots de passe ne vivent jamais dans le firmware en clair : un module sécurisé ou un coffre. Le moindre projet \u00ab smart \u00bb passe par la même revue de flux que les changements de pare-feu — c\u2019est une règle à faire voter, pas une suggestion.',
+          'La méthode commune : ces réseaux échappent à la DSI parce qu\u2019ils appartiennent à des services métier (facilities, maintenance, innovation). La réponse est organisationnelle : une politique \u00ab toute connexion réseau d\u2019un système de bâtiment ou d\u2019un objet connecté passe par la revue OT \u00bb, adossée à la détection (sonde passive sur la zone GTB : les broadcasts BACnet et les connexions MQTT se voient très bien). Vous transformerez le parent pauvre en zone comme les autres.',
+        ],
+        keyPoints: [
+          'Zone GTB dédiée, BBMD/Foreign Device justifiés, broadcasts inter-zones filtrés.',
+          'MQTT : TLS, comptes nominatifs, ACL topics, jamais de secrets dans le firmware.',
+          'Réponse organisationnelle : toute connexion bâtiment/IIoT passe par la revue OT.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'plc-ihm-durcissement',
+    title: 'Sécurité matérielle des automates et IHM',
+    subtitle: 'Clés physiques, mode kiosque, USB et réseaux sans fil industriels',
+    emoji: '🔧',
+    level: 'Intermédiaire',
+    lessons: [
+      {
+        id: 'plc-materiel',
+        title: 'La clé, le mot de passe et le programme',
+        duration: '9 min',
+        body: [
+          'Un automate se protège d\u2019abord physiquement et fonctionnellement. La clé de face avant (RUN / PROGRAM / REMOTE selon les constructeurs) détermine ce qu\u2019on peut faire : en RUN, pas de reprogrammation ni de forçage depuis l\u2019extérieur ; en PROGRAM, tout est possible ; en REMOTE, le mode piloté par la supervision. Beaucoup de sites laissent tout en REMOTE par confort — une clé en RUN en exploitation et une procédure de passage en PROGRAM encadrée sont un contrôle gratuit et très efficace.',
+          'C\u2019ôté projet : activer la protection du projet et des blocs (mot de passe de know-how sur les blocs sensibles, protection contre la copie), activer l\u2019authentification quand le constructeur la propose (niveaux de protection Siemens, comptes locaux Allen-Bradley, firmwares signés sur les générations récentes), et désactiver les services inutiles (serveurs web embarqués, FTP hérité, mode transparent). Le \u00ab niveau 1 par défaut \u00bb est l\u2019équivalent OT du mot de passe admin/admin.',
+          'Enfin l\u2019environnement : armoires fermées et consignées (un port console accessible à une porte ouverte est un accès d\u2019administration physique), ports USB et cartes mémoire de service gérés par procédure, et documentation à jour (version de firmware, niveau de protection, sauvegarde du programme de référence avec checksum). Un audit physique d\u2019automate en dix points trouvera toujours des surprises : faites-le régulièrement.',
+        ],
+        keyPoints: [
+          'Clé RUN en exploitation, PROGRAM réservé à l\u2019ingénierie encadrée, REMOTE à justifier.',
+          'Protection de projet et de blocs, authentification, services inutiles coupés.',
+          'Armoires fermées, ports de service gérés, programme de référence sauvegardé avec checksum.',
+        ],
+      },
+      {
+        id: 'ihm-kiosque',
+        title: 'IHM : sortir du mode kiosque et fermer les portes USB',
+        duration: '8 min',
+        body: [
+          'Les IHM sous Windows (PC opérateurs, postes de supervision) tournent en mode kiosque : application unique, pas de bureau. Mais le kiosque Windows se contourne classiquement : clavier virtuel lancé au bon moment, boîtes de dialogue \u00ab Ouvrir \u00bb qui appellent l\u2019explorateur, raccourcis clavier oubliés, comptes d\u2019administration avec mots de passe par défaut jamais changés. Un \u00ab kiosk breakout \u00bb sur un poste opérateur donne un Windows complet sur le réseau industriel.',
+          'Les écrans tactiles embarqués ont leurs propres pièges : comptes d\u2019administration par défaut (admin/admin ou rien), ports USB de récupération accessibles en façade, mécanismes de \u00ab transfert \u00bb de projet qui acceptent un projet signé par n\u2019importe qui. Un attaquant avec deux minutes physiques devant un panneau mal configuré obtient un point d\u2019ancrage durable. Les fabricants publient des guides de durcissement : ils sont rarement appliqués par défaut.',
+          'Les contre-mesures sont simples et peu coûteuses : mots de passe d\u2019administration changés et stockés au coffre, comptes opérateur à privilèges minimaux, USB désactivés ou en liste blanche, verrouillage automatique, durcissement kiosque vérifié par test (demandez à votre technicien le plus débrouillard de sortir du kiosque : s\u2019il y arrive en 10 minutes, un attaquant y arrivera), et mise à jour des OS embarqués sur fenêtre d\u2019arrêt.',
+        ],
+        keyPoints: [
+          'Le kiosque Windows se contourne : tester le breakout, pas le supposer impossible.',
+          'Écrans embarqués : comptes par défaut, USB de récupération, transfert de projet non contrôlé.',
+          'Mots de passe au coffre, USB en liste blanche, comptes opérateur minimaux.',
+        ],
+      },
+      {
+        id: 'sans-fil-industriel',
+        title: 'Wi-Fi, Bluetooth et LoRaWAN industriels',
+        duration: '8 min',
+        body: [
+          'Le Wi-Fi industriel est légitime (terminaux embarqués, AGV, maintenance) mais il est souvent géré en parent pauvre : WPA2-PSK partagé, SSID bureautique qui déborde sur l\u2019atelier, points d\u2019accès oubliés. Les bases : SSID OT dédié, WPA2/WPA3-Entreprise avec comptes nominatifs, terminaux gérés (MDM), points d\u2019accès dans la zone OT (pas de pont vers l\u2019IT sans conduit déclaré) et sondes de détection des réseaux pirates.',
+          'Le Bluetooth et les liaisons point à point des outils de maintenance (diagnostics moteurs, configurateurs de variateurs) sont des canaux courts mais réels : un poste d\u2019ingénierie connecté en Bluetooth à un variateur est joignable à quelques mètres. On les encadre par des règles simples : pas de Bluetooth sur les postes d\u2019ingénierie sauf besoin documenté, appareils appairés listés, procédure en zone contrainte.',
+          'LoRaWAN et les réseaux capteurs longue portée servent aux mesures non critiques (températures, niveaux, compteurs). Leur sécurité applicative est faible (clés réseau partagées, pas de chiffrement de bout en bout par défaut) : on les réserve aux données non sensibles, on isole le serveur réseau qui les reçoit, et on refuse qu\u2019une commande d\u2019actionneur passe par un canal sans authentification forte. Règle générale : le sans-fil est un conduit comme un autre, il se déclare, se chiffre et se surveille.',
+        ],
+        keyPoints: [
+          'SSID OT dédié, WPA2/WPA3-Entreprise nominatif, sondes anti rogue AP.',
+          'Bluetooth de maintenance encadré, surtout sur les postes d\u2019ingénierie.',
+          'LoRaWAN : mesures non critiques seulement, serveur réseau isolé, pas de commande sans auth forte.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'telemaintenance',
+    title: 'Télémaintenance et accès distants',
+    subtitle: 'Bastion, MFA, supports amovibles : encadrer le vecteur d\u2019attaque n°1',
+    emoji: '🛰️',
+    level: 'Intermédiaire',
+    lessons: [
+      {
+        id: 'telemaint-risques',
+        title: 'Pourquoi la télémaintenance est le vecteur n°1',
+        duration: '8 min',
+        body: [
+          'Une usine moderne dépend d\u2019intervenants externes à distance : constructeur de la ligne, intégrateur, mainteneur des IHM, prestataire d\u2019exploitation. Dans les rapports d\u2019incident OT, l\u2019accès distant est le point d\u2019entrée récurrent : VPN d\u2019un prestataire compromis (la chaîne d\u2019approvisionnement par l\u2019accès, pas par le logiciel), mot de passe partagé entre dix techniciens, boîte à outils de type TeamViewer installée \u00ab pour dépanner \u00bb et jamais retirée, modem 4G de secours oublié dans une armoire.',
+          'Les cas d\u2019école sont bien documentés : l\u2019attaque de la station de traitement d\u2019eau de Oldsmar (2021) est passée par un accès de télémaintenance avec un mot de passe partagé ; les grands incidents ransomware industriels commencent souvent par un accès distant de prestataire sans MFA. Le pattern est toujours le même : un canal pratique, ouvert en permanence, avec une identité générique.',
+          'Le réflexe d\u2019auditeur : demander la liste des accès distants OT, puis vérifier trois choses — qui a un compte (nominatif ou partagé ?), comment l\u2019accès s\u2019authentifie (MFA ou simple mot de passe ?), et quand le flux est ouvert (permanence ou fenêtre ?). Trois \u00ab partagé / mot de passe seul / permanent \u00bb d\u2019affilée et vous avez décrit la vulnérabilité la plus rentable du site.',
+        ],
+        keyPoints: [
+          'Prestataires à distance : le point d\u2019entrée récurrent des incidents OT.',
+          'Oldsmar 2021 : accès de télémaintenance + mot de passe partagé.',
+          'Trois questions : nominatif ? MFA ? ouvert en permanence ?',
+        ],
+      },
+      {
+        id: 'telemaint-controles',
+        title: 'Encadrer un accès distant : bastion, MFA, fenêtres',
+        duration: '9 min',
+        body: [
+          'L\u2019architecture cible : l\u2019intervenant externe n\u2019accède jamais directement à l\u2019OT. Il se connecte à un bastion (jump host OT) en DMZ industrielle, avec authentification forte (MFA, idéalement par application mobile ou jeton, jamais SMS seul), un compte nominatif créé pour l\u2019intervention et désactivé après, et l\u2019enregistrement de session (vidéo ou journal complet). Le bastion ne donne accès qu\u2019aux équipements dont l\u2019intervention a besoin.',
+          'La procédure compte autant que la technique : demande d\u2019intervention avec objet et périmètre, validation par l\u2019exploitant, fenêtre de maintenance déclarée (l\u2019accès s\u2019ouvre pour la fenêtre, pas en permanence), et un point de contact du site joignable pendant l\u2019intervention. Les VPN permanents d\u2019un prestataire sont à proscrire : le site pilote l\u2019ouverture du flux, pas l\u2019inverse. Les outils de contrôle à distance grand public (TeamViewer, AnyDesk) s\u2019installent via le bastion durci, jamais en direct depuis l\u2019OT vers Internet.',
+          'C\u2019ôté journalisation : chaque session doit laisser une trace exploitable (qui, quand, quoi, captures), alimentant la détection (connexion d\u2019un prestataire hors fenêtre = alerte) et l\u2019enquête après incident. Un site qui sait décrire ses accès distants en une page et les fermer en une heure a déjà traité 80 % du risque télémaintenance.',
+        ],
+        keyPoints: [
+          'Bastion OT en DMZ industrielle : MFA, comptes nominatifs temporaires, enregistrement de session.',
+          'Fenêtres de maintenance déclarées ; VPN permanents des prestataires proscrits.',
+          'Toute session journalisée et corrélée à la détection.',
+        ],
+      },
+      {
+        id: 'supports-amovibles',
+        title: 'Clés USB et portables de maintenance',
+        duration: '7 min',
+        body: [
+          'Le support amovible est le vecteur historique de l\u2019OT : Stuxnet a traversé l\u2019air gap par clé USB, et les postes d\u2019ingénierie restent aujourd\u2019hui des machines souvent non gérées, sans EDR, où l\u2019on branche de tout — clé du prestataire, clé personnelle du technicien, clé récupérée en salon professionnel. Un poste d\u2019ingénierie compromis par USB a un accès privilégié aux automates : c\u2019est le scénario Stuxnet sans la sophistication.',
+          'Les contre-mesures : liste blanche USB (device control) sur les postes OT, avec des clés chiffrées répertoriées ; PC de maintenance dédiés, gérés, avec antivirus/EDR, scannés avant et après chaque intervention ; une station de transfert (\u00ab USB disinfection station \u00bb) pour les données qui doivent entrer ; et l\u2019interdiction des clés personnelles, vérifiée par contrôle et non par affiche. Les programmes automates et projets IHM transitent par ce circuit, jamais par mail ou partage bureautique.',
+          'Pour les prestataires, la règle s\u2019écrit dans le contrat : le matériel introduit sur site est déclaré, scanné à l\u2019entrée et à la sortie, et branché sur le réseau OT uniquement via les accès contrôlés (bastion, station dédiée). Un portable de maintenance est un pivot potentiel : le traiter comme un équipement tiers à risque, pas comme un outil neutre.',
+        ],
+        keyPoints: [
+          'Stuxnet a traversé l\u2019air gap par USB : le vecteur reste d\u2019actualité.',
+          'Liste blanche USB, clés chiffrées répertoriées, PC de maintenance dédiés et scannés.',
+          'Matériel prestataire déclaré et scanné à l\u2019entrée : règle contractuelle.',
         ],
       },
     ],

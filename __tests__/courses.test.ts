@@ -51,6 +51,11 @@ describe('COURSE_MODULES — structure', () => {
     expect(ids).toContain('opc-ua');
     expect(ids).toContain('iec-62443');
     expect(ids).toContain('protocoles-industriels');
+    expect(ids).toContain('s7comm-profinet');
+    expect(ids).toContain('dnp3-iec104');
+    expect(ids).toContain('bacnet-mqtt');
+    expect(ids).toContain('plc-ihm-durcissement');
+    expect(ids).toContain('telemaintenance');
   });
 
   it('le module Modbus/TCP couvre trames, absence d’authentification et durcissement', () => {
