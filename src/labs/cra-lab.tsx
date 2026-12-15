@@ -167,6 +167,7 @@ const PHASES: LabPhase[] = [
   },
 ];
 
+/** Atelier scénarisé « Cyber Resilience Act : produit OT » (moteur ChoiceLab). */
 export default function CraLab({ onCompleted }: { onCompleted: () => void }) {
   return (
     <ChoiceLab

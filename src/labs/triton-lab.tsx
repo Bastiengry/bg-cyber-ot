@@ -2,7 +2,8 @@ import ChoiceLab, { type LabPhase } from '@/labs/choice-lab';
 
 const OBJECTIVES = [
   'Distinguer le DCS (contrôle) du SIS (safety)',
-  'Rejouer la chaîne d’attaque Triton',
+  'Rejouer la compromission initiale jusqu’au poste d’ingénierie SIS',
+  'Comprendre l’implant déposé sur le contrôleur SIS',
   'Identifier l’indicateur qui a révélé Triton',
   'Recommander une architecture cyber-safety',
 ];
@@ -171,6 +172,7 @@ const PHASES: LabPhase[] = [
   },
 ];
 
+/** Atelier scénarisé « Triton : désarmer le système qui sauve » (moteur ChoiceLab). */
 export default function TritonLab({ onCompleted }: { onCompleted: () => void }) {
   return (
     <ChoiceLab

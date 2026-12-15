@@ -174,6 +174,7 @@ const PHASES: LabPhase[] = [
   },
 ];
 
+/** Atelier scénarisé « OPC UA : passerelle en mode None » (moteur ChoiceLab). */
 export default function OpcUaLab({ onCompleted }: { onCompleted: () => void }) {
   return (
     <ChoiceLab

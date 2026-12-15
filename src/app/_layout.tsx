@@ -25,6 +25,10 @@ const navTheme = {
   },
 };
 
+/**
+ * Mise en page racine : fournit la progression, le thème sombre et la pile de
+ * navigation (onglets, module, quiz, atelier).
+ */
 export default function RootLayout() {
   useLayoutEffect(() => {
     SplashScreen.hideAsync().catch(() => undefined);

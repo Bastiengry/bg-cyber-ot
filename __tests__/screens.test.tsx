@@ -1,5 +1,6 @@
 jest.mock('expo-router', () => ({
   router: { push: jest.fn(), back: jest.fn() },
+  Stack: { Screen: () => null },
   useLocalSearchParams: jest.fn(() => ({})),
 }));
 
@@ -102,7 +103,7 @@ describe('Écran Quiz', () => {
       const btn = pressablesOf(tree).find((p) => buttonLabel(p) === q.options[option]);
       expect(btn).toBeTruthy();
       await press(btn!);
-      await press(pressableWithText(tree, 'Question suivante'));
+      await press(pressableWithText(tree, q === questions[questions.length - 1] ? 'Voir mon résultat' : 'Question suivante'));
     }
   }
 
@@ -148,7 +149,7 @@ describe('Écran Quiz', () => {
       const qi = questions[i];
       await press(pressablesOf(tree).find((p) => buttonLabel(p) === qi.options[(qi.answerIndex + 1) % qi.options.length])!);
     }
-    await press(pressableWithText(tree, 'Question suivante'));
+    await press(pressableWithText(tree, 'Voir mon résultat'));
     expect(progress!.state.quizScores[MODULE].correct).toBe(1);
   });
 

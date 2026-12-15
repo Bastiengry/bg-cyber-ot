@@ -1,3 +1,7 @@
+/**
+ * Question de quiz. `moduleId` la rattache à un module de COURSE_MODULES et
+ * `answerIndex` désigne la bonne option dans `options`.
+ */
 export type QuizQuestion = {
   id: string;
   moduleId: string;
@@ -7,6 +11,7 @@ export type QuizQuestion = {
   explanation: string;
 };
 
+/** Banque de questions de tous les modules, regroupées par `moduleId`. */
 export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q-fond-1',
@@ -1108,5 +1113,215 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     answerIndex: 1,
     explanation:
       'NIS2 impose une alerte précoce sous 24 h, une notification d\u2019incident détaillée sous 72 h et un rapport final sous un mois, auprès de l\u2019autorité nationale (l\u2019ANSSI en France).',
+  },
+  {
+    id: 'q-risk-1',
+    moduleId: 'analyse-risque',
+    prompt: 'Qu’apporte le CyberPHA par rapport à un HAZOP classique ?',
+    options: [
+      'Il remplace entièrement l’analyse des dangers procédé',
+      'Il ajoute l’attaque délibérée comme cause initiatrice, capable de défaillances multiples simultanées',
+      'Il ne concerne que les systèmes bureautiques',
+      'Il supprime le besoin de barrières physiques',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Le CyberPHA reprend la logique HAZOP/LOPA en y ajoutant la cause cyber : un attaquant peut provoquer plusieurs défaillances à la fois et masquer les alarmes.',
+  },
+  {
+    id: 'q-risk-2',
+    moduleId: 'analyse-risque',
+    prompt: 'Quelle barrière reste efficace même si tout le réseau de l’usine est compromis ?',
+    options: [
+      'L’alarme logicielle de l’IHM',
+      'Le SIS programmable',
+      'Un disque de rupture ou une soupape de sûreté mécanique',
+      'La règle de détection du SIEM',
+    ],
+    answerIndex: 2,
+    explanation:
+      'Les barrières physiques non programmables ne dépendent d’aucun logiciel : elles agissent quel que soit l’état des systèmes numériques.',
+  },
+  {
+    id: 'q-risk-3',
+    moduleId: 'analyse-risque',
+    prompt: 'Dans l’IEC 62443-3-2, que produit l’évaluation détaillée du risque pour chaque zone ?',
+    options: [
+      'Un Security Level cible (SL-T)',
+      'Un score CVSS',
+      'Un plan de continuité d’activité',
+      'Une liste de mots de passe',
+    ],
+    answerIndex: 0,
+    explanation:
+      'L’évaluation détaillée (ZCR 5) fixe un SL-T par zone, consigné ensuite dans les exigences de cybersécurité (CRS).',
+  },
+  {
+    id: 'q-risk-4',
+    moduleId: 'analyse-risque',
+    prompt: 'Qui approuve les exigences de cybersécurité (ZCR 7) et porte le risque résiduel ?',
+    options: [
+      'L’intégrateur',
+      'Le fabricant de l’automate',
+      'L’autorité nationale',
+      'Le propriétaire de l’actif (exploitant)',
+    ],
+    answerIndex: 3,
+    explanation:
+      'L’IEC 62443-3-2 confie l’approbation au propriétaire de l’actif, responsable du risque résiduel.',
+  },
+  {
+    id: 'q-risk-5',
+    moduleId: 'analyse-risque',
+    prompt: 'Quel atelier d’EBIOS Risk Manager met en évidence les tiers (mainteneurs, intégrateurs) comme vecteurs ?',
+    options: [
+      'Atelier 1 : socle de sécurité',
+      'Atelier 3 : scénarios stratégiques',
+      'Atelier 5 : traitement du risque',
+      'Aucun, EBIOS RM ignore l’écosystème',
+    ],
+    answerIndex: 1,
+    explanation:
+      'L’atelier 3 cartographie l’écosystème et ses parties prenantes, souvent chemin d’accès privilégié vers l’OT.',
+  },
+  {
+    id: 'q-vuln-1',
+    moduleId: 'vulnerabilites-ot',
+    prompt: 'Que mesure le score CVSS de base ?',
+    options: [
+      'La gravité intrinsèque d’une vulnérabilité, indépendamment de votre contexte',
+      'La probabilité d’exploitation dans les 30 jours',
+      'Le coût de correction',
+      'L’exposition de votre site à Internet',
+    ],
+    answerIndex: 0,
+    explanation:
+      'Le score de base ignore votre architecture : il faut le compléter par l’exposition, l’exploitation avérée et la conséquence procédé.',
+  },
+  {
+    id: 'q-vuln-2',
+    moduleId: 'vulnerabilites-ot',
+    prompt: 'Que signale la présence d’une vulnérabilité dans le catalogue KEV de la CISA ?',
+    options: [
+      'Qu’aucun correctif n’existe',
+      'Que le fabricant a abandonné le produit',
+      'Que son exploitation réelle est avérée',
+      'Qu’elle ne concerne que l’IT',
+    ],
+    answerIndex: 2,
+    explanation:
+      'KEV recense les vulnérabilités effectivement exploitées : sur un actif exposé, c’est une priorité absolue.',
+  },
+  {
+    id: 'q-vuln-3',
+    moduleId: 'vulnerabilites-ot',
+    prompt: 'Quelles sont les quatre décisions possibles de la méthode SSVC ?',
+    options: [
+      'Faible, moyen, élevé, critique',
+      'Ignorer, reporter, corriger, remplacer',
+      'P1, P2, P3, P4',
+      'Track, Track*, Attend, Act',
+    ],
+    answerIndex: 3,
+    explanation:
+      'SSVC remplace un score par un arbre de décision aboutissant à Track, Track*, Attend ou Act.',
+  },
+  {
+    id: 'q-vuln-4',
+    moduleId: 'vulnerabilites-ot',
+    prompt: 'Aucun correctif qualifié n’est disponible pour une faille exploitable à distance sur un automate. Que faire ?',
+    options: [
+      'Installer un correctif non qualifié en production immédiatement',
+      'Mettre en place des mesures compensatoires (patch virtuel IPS, segmentation, désactivation du service) et tracer une dérogation',
+      'Ne rien faire tant que le fabricant n’a pas publié de correctif',
+      'Débrancher définitivement l’automate',
+    ],
+    answerIndex: 1,
+    explanation:
+      'Les mesures compensatoires réduisent le risque en attendant une correction qualifiée, avec une dérogation datée et réexaminée.',
+  },
+  {
+    id: 'q-vuln-5',
+    moduleId: 'vulnerabilites-ot',
+    prompt: 'Pourquoi l’inventaire des versions de firmware est-il indispensable à la gestion des vulnérabilités ?',
+    options: [
+      'Pour savoir si un avis de sécurité concerne réellement vos équipements',
+      'Pour calculer le score CVSS',
+      'Pour obtenir la garantie fabricant',
+      'Il n’est pas nécessaire en OT',
+    ],
+    answerIndex: 0,
+    explanation:
+      'Sans inventaire précis des produits et versions, impossible de savoir quels avis vous concernent.',
+  },
+  {
+    id: 'q-menace-1',
+    moduleId: 'menaces-actuelles',
+    prompt: 'Quel protocole Industroyer2 utilisait-il pour agir sur les disjoncteurs (2022) ?',
+    options: [
+      'Modbus TCP',
+      'BACnet',
+      'IEC 60870-5-104',
+      'MQTT',
+    ],
+    answerIndex: 2,
+    explanation:
+      'Industroyer2 envoyait des commandes IEC-104 avec une configuration propre à la cible, accompagnées de l’effaceur CaddyWiper.',
+  },
+  {
+    id: 'q-menace-2',
+    moduleId: 'menaces-actuelles',
+    prompt: 'Quelle particularité distingue la boîte à outils Pipedream (Incontroller) ?',
+    options: [
+      'Elle visait uniquement des postes Windows',
+      'Elle a été découverte avant d’avoir été employée contre une cible',
+      'Elle a provoqué un black-out en Europe',
+      'Elle chiffrait les données contre rançon',
+    ],
+    answerIndex: 1,
+    explanation:
+      'L’avis conjoint d’avril 2022 a révélé Pipedream avant son emploi ; elle visait notamment Modicon, Omron Sysmac NX et des serveurs OPC UA.',
+  },
+  {
+    id: 'q-menace-3',
+    moduleId: 'menaces-actuelles',
+    prompt: 'Comment CyberAv3ngers a-t-il compromis des automates Unitronics fin 2023 ?',
+    options: [
+      'Par une faille zero-day très sophistiquée',
+      'Par une clé USB infectée',
+      'Par la chaîne d’approvisionnement du fabricant',
+      'Équipements exposés sur Internet avec mot de passe par défaut',
+    ],
+    answerIndex: 3,
+    explanation:
+      'Aucune sophistication : exposition directe et mot de passe par défaut, d’où les recommandations de l’avis CISA AA23-335A.',
+  },
+  {
+    id: 'q-menace-4',
+    moduleId: 'menaces-actuelles',
+    prompt: 'Que faisait FrostyGoop lors de l’attaque de janvier 2024 à Lviv ?',
+    options: [
+      'Il envoyait des commandes Modbus TCP à des contrôleurs de chauffage ENCO',
+      'Il chiffrait les serveurs de facturation',
+      'Il volait des plans industriels',
+      'Il attaquait les réseaux Wi-Fi des immeubles',
+    ],
+    answerIndex: 0,
+    explanation:
+      'FrostyGoop utilisait Modbus TCP pour agir sur des contrôleurs ENCO : plus de 600 immeubles privés de chauffage environ 48 heures.',
+  },
+  {
+    id: 'q-menace-5',
+    moduleId: 'menaces-actuelles',
+    prompt: 'Qu’est-ce qui caractérise le mode opératoire de Volt Typhoon ?',
+    options: [
+      'Des rançongiciels très bruyants',
+      'Des défacements de sites web',
+      'Le living off the land avec des outils légitimes et des comptes valides, pour un pré-positionnement durable',
+      'L’attaque exclusive des automates Siemens',
+    ],
+    answerIndex: 2,
+    explanation:
+      'Volt Typhoon utilise les outils présents et des routeurs SOHO compromis pour rester discret et pré-positionné, ce qui impose une détection comportementale.',
   },
 ];

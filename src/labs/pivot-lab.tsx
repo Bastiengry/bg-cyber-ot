@@ -179,6 +179,7 @@ const PHASES: LabPhase[] = [
   },
 ];
 
+/** Atelier scénarisé « Pivot IT → OT » (moteur ChoiceLab). */
 export default function PivotLab({ onCompleted }: { onCompleted: () => void }) {
   return (
     <ChoiceLab

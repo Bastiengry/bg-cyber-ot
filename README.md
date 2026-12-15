@@ -13,14 +13,17 @@ MITRE ATT&CK for ICS and real incidents (Stuxnet, Industroyer, TRITON, Oldsmar).
 
 ## Content
 
-- **16 course modules** (51 lessons, in French): IT/OT fundamentals, industrial protocols
+- **19 course modules** (60 lessons, in French): IT/OT fundamentals, industrial protocols
   (Modbus, DNP3, S7comm, OPC UA), landmark attacks, secure architecture, hardening,
   detection & response, standards (IEC 62443, NIS2, ATT&CK for ICS), plus deep dives on
   **Modbus/TCP**, **OPC UA security**, **IEC 62443** implementation, **S7comm & PROFINET**,
   **DNP3 & IEC 60870-5-104**, **BACnet & MQTT (BMS/IIoT)**, **PLC & HMI hardware security**,
-  **remote maintenance & third-party access**, and the **Cyber Resilience Act (CRA)** applied to OT.
-- **Validation quizzes** (82 questions, with explained answers, target score 80%).
-- **11 hands-on labs**:
+  **remote maintenance & third-party access**, the **Cyber Resilience Act (CRA)** applied to OT,
+  **risk assessment** (CyberPHA, IEC 62443-3-2, EBIOS RM), **vulnerability management** (ICS advisories,
+  KEV, EPSS, SSVC, patching) and **recent threats** (Industroyer2, Pipedream, CyberAv3ngers,
+  FrostyGoop, Volt Typhoon).
+- **Validation quizzes** (97 questions with shuffled options, explained answers, target score 80%).
+- **14 hands-on labs**:
   - **Modbus console under attack**: simulation of a PLC over Modbus/TCP — asset inventory,
     baseline, detection of an unauthorized FC6 write, incident response (restore the tampered value + block the intruder).
   - **IT → OT pivot (attack + defense)**: replay how a phished workstation pivots to the process
@@ -53,6 +56,14 @@ MITRE ATT&CK for ICS and real incidents (Stuxnet, Industroyer, TRITON, Oldsmar).
     unauthenticated, replay an unauthenticated CPU stop — then close the doors: TIA Portal protection
     levels, connection integrity, restricted PUT/GET, RUN/PROGRAM key and a Cisco ACL reserving
     port 102 to engineering.
+  - **Ransomware: IT is down, can the plant keep running? (crisis management)**: isolate the IT/OT
+    conduit, assess the process impact, decide on production (Colonial Pipeline and Norsk Hydro lessons),
+    restore from offline backups and notify (NIS2: 24 h / 72 h / 1 month).
+  - **Industroyer2: IEC 104 against a substation (attack + defense)**: port 2404 discovery,
+    unauthenticated commands, replay of the April 2022 attack (CaddyWiper), OT IDS detection, then
+    IEC 62351 hardening, master allowlisting and manual recovery.
+  - **Vulnerability prioritisation (scored)**: 8 vulnerabilities in a plant context — patch urgently,
+    apply a compensating control, or schedule (exposure, KEV, process impact).
 - **Progress persistence** (AsyncStorage): lessons read, best quiz scores, labs completed.
 - **Course export**: download the full course (or a single module) as a PDF or a Word-compatible document directly from the app (Courses tab and module screens).
 
@@ -97,15 +108,17 @@ npm test           # unit tests (jest-expo)
 
 ## Tests
 
-The app ships with a unit test suite (jest + jest-expo, 75 tests across 9 suites):
+The app ships with a unit and integration test suite (jest + jest-expo, 197 tests across 16 suites):
 
 - **Data integrity** — course modules, quiz questions, lab registry and lab datasets (unique ids, valid levels/answers, every module covered).
 - **Export** — HTML/PDF/Word generation: table of contents, anchors, page breaks, per-module export, file sharing mocks.
 - **Progression** — ProgressProvider against a mocked AsyncStorage: lessons, quiz best scores, labs, totals, corrupted-storage recovery.
 - **UI kit** — Title, Pill, ProgressBar, PrimaryButton, Card, Screen.
-- **Labs** — ChoiceLab engine (shuffle, wrong answers, command terminal, USB animation) plus full playthroughs of the Pivot IT→OT, Danfoss, Stuxnet, Modbus, Triage and Zonage labs.
+- **Labs** — ChoiceLab engine (shuffle, wrong answers, command terminal, USB animation) plus full playthroughs of every lab; objectives/phases consistency for each scenario.
+- **Regressions** — double taps (quiz, labs), premature lab completion, quiz styles, export file name, dashboard resume card.
+- **Integration** (`__tests__/integration/`) — end-to-end journeys on the real screens and ProgressProvider: lessons → quiz → dashboard after restart, persisted scored lab, corrupted or stale storage, PDF/Word export.
 
-Run `npm test` (add `-- --coverage` for a coverage report, ~90 % lines).
+Run `npm test` (add `-- --coverage` for a coverage report, ~99 % lines).
 
 ## Stack
 

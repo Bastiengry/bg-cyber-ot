@@ -2,9 +2,18 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Card, PrimaryButton } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
+import { shuffledIndices } from '@/lib/random';
 
+/** Option proposée à une étape : une seule est correcte par étape. */
 export type LabChoice = { label: string; correct: boolean; feedback: string };
 
+/**
+ * Étape d'un atelier scénarisé.
+ *
+ * - `commandLines` : lignes rejouées dans le terminal après le bon choix ;
+ *   une ligne commençant par `>` est « tapée » caractère par caractère.
+ * - `usb` : affiche l'animation d'insertion de clé USB avec le terminal.
+ */
 export type LabPhase = {
   title: string;
   brief: string;
@@ -13,6 +22,11 @@ export type LabPhase = {
   usb?: boolean;
 };
 
+/**
+ * Propriétés de {@link ChoiceLab}. `objectives` doit compter exactement un
+ * objectif par étape de `phases` : l'objectif i est coché quand l'étape i est
+ * réussie.
+ */
 type Props = {
   emoji: string;
   title: string;
@@ -26,15 +40,8 @@ type Props = {
 
 type LogLine = { time: string; text: string; tone: 'muted' | 'accent' | 'red' | 'amber' };
 
-function shuffle<T>(arr: T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
 
+/** Animation d'une clé USB insérée dans le poste d'ingénierie. */
 function UsbInsertion() {
   const [slide] = useState(() => new Animated.Value(0));
   const [inserted, setInserted] = useState(false);
@@ -70,6 +77,10 @@ function UsbInsertion() {
   );
 }
 
+/**
+ * Terminal animé : affiche `lines` une à une. Les commandes (`>`) sont tapées
+ * caractère par caractère. Remonter le composant (nouvelle `key`) rejoue tout.
+ */
 function Terminal({ lines }: { lines: string[] }) {
   const [shown, setShown] = useState<string[]>([]);
   const [current, setCurrent] = useState<string | null>(null);
@@ -139,32 +150,45 @@ function Terminal({ lines }: { lines: string[] }) {
   );
 }
 
+/**
+ * Moteur commun des ateliers scénarisés : une suite d'étapes à choix
+ * multiples (ordre des options mélangé), un journal de bord, un terminal
+ * animé et un visuel facultatif. `onCompleted` est appelé une seule fois,
+ * quand la dernière étape est réussie.
+ */
 export default function ChoiceLab({ emoji, title, intro, objectives, phases, finalNote, visual, onCompleted }: Props) {
   const [started, setStarted] = useState(false);
   const [phaseIdx, setPhaseIdx] = useState(0);
   const [objectivesDone, setObjectivesDone] = useState<boolean[]>(() => objectives.map(() => false));
   const [feedback, setFeedback] = useState<{ text: string; correct: boolean } | null>(null);
+  /** Explication du dernier bon choix, affichée au-dessus de l'étape suivante. */
+  const [lastSuccess, setLastSuccess] = useState<string | null>(null);
   const [log, setLog] = useState<LogLine[]>([]);
   const [terminal, setTerminal] = useState<string[] | null>(null);
   const [terminalKey, setTerminalKey] = useState(0);
   const [showUsb, setShowUsb] = useState(false);
 
-  const [orders] = useState(() => phases.map((p) => shuffle(p.choices.map((_, i) => i))));
+  const [orders] = useState(() => phases.map((p) => shuffledIndices(p.choices.length)));
 
   const addLog = (text: string, tone: LogLine['tone'] = 'muted') => {
     const time = new Date().toTimeString().slice(0, 8);
     setLog((prev) => [{ time, text, tone }, ...prev].slice(0, 40));
   };
 
+  // Étape réellement traitée : protège contre un double appui rapide qui,
+  // avec un phaseIdx encore périmé dans la closure, sauterait une étape.
+  const phaseRef = useRef(0);
+
   // onCompleted n'est notifié qu'une fois, même si le parent fournit une
-  // nouvelle fonction à chaque rendu.
+  // nouvelle fonction à chaque rendu. La fin se juge sur les étapes et non sur
+  // les objectifs : un décalage entre les deux ne doit pas terminer trop tôt.
   const completed = useRef(false);
   useEffect(() => {
-    if (!completed.current && objectivesDone.every(Boolean)) {
+    if (!completed.current && phaseIdx >= phases.length) {
       completed.current = true;
       onCompleted();
     }
-  }, [objectivesDone, onCompleted]);
+  }, [phaseIdx, phases.length, onCompleted]);
 
   if (!started) {
     return (
@@ -181,12 +205,15 @@ export default function ChoiceLab({ emoji, title, intro, objectives, phases, fin
   const allDone = phaseIdx >= phases.length;
 
   const pick = (choice: LabChoice) => {
+    if (phaseRef.current !== phaseIdx) return;
     setFeedback({ text: choice.feedback, correct: choice.correct });
     if (!choice.correct) {
       addLog(choice.feedback, 'red');
       return;
     }
+    phaseRef.current = phaseIdx + 1;
     addLog(choice.feedback, 'accent');
+    setLastSuccess(choice.feedback);
     if (phase.commandLines) {
       setTerminal(phase.commandLines);
       setTerminalKey((k) => k + 1);
@@ -216,6 +243,13 @@ export default function ChoiceLab({ emoji, title, intro, objectives, phases, fin
 
       {visual && <>{visual(phaseIdx, allDone)}</>}
 
+      {lastSuccess && !allDone && (
+        <Card style={{ borderColor: Colors.accent }}>
+          <Text style={styles.feedbackGood}>✔ Bonne décision</Text>
+          <Text style={styles.introText}>{lastSuccess}</Text>
+        </Card>
+      )}
+
       {allDone ? (
         <Card style={{ borderColor: Colors.accent }}>
           <Text style={styles.sectionTitle}>Scénario réussi ✅</Text>
@@ -230,13 +264,17 @@ export default function ChoiceLab({ emoji, title, intro, objectives, phases, fin
             <Pressable
               key={i}
               onPress={() => pick(choice)}
+              accessibilityRole="button"
               style={({ pressed }) => [styles.choice, pressed && { opacity: 0.7 }]}
             >
               <Text style={styles.choiceText}>{choice.label}</Text>
             </Pressable>
           ))}
           {feedback && !feedback.correct && (
-            <Text style={styles.feedbackBad}>{feedback.text}</Text>
+            <Text style={styles.feedbackBad} accessibilityLiveRegion="polite">
+              {'✘ '}
+              <Text>{feedback.text}</Text>
+            </Text>
           )}
         </Card>
       )}
@@ -289,6 +327,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   choiceText: { color: Colors.text, fontSize: 13, lineHeight: 18 },
+  feedbackGood: { color: Colors.accent, fontWeight: '800', fontSize: 13, marginBottom: 4 },
   feedbackBad: { color: Colors.red, fontSize: 13, lineHeight: 18, marginTop: Spacing.xs },
   mono: { color: Colors.muted, fontSize: 12, fontFamily: 'monospace' },
   logRed: { color: Colors.red },

@@ -1,3 +1,4 @@
+/** Résultat d'un atelier noté. */
 export type LabResult = { correct: number; total: number };
 
 /** Seuil de réussite commun aux quiz et aux ateliers notés (80 %). */

@@ -186,6 +186,10 @@ function freqColor(f: number) {
   return Math.abs(f - NOMINAL) <= 25 ? Colors.blue : Colors.red;
 }
 
+/**
+ * Cascade de 12 centrifugeuses : oscillation de fréquence et ruptures pendant
+ * le sabotage (étape 5 et suivantes), retour au nominal une fois défendu.
+ */
 export function StuxnetVisual({ phaseIdx, allDone }: { phaseIdx: number; allDone: boolean }) {
   const sabotaged = phaseIdx >= 4;
   const defended = allDone;
@@ -270,6 +274,7 @@ export function StuxnetVisual({ phaseIdx, allDone }: { phaseIdx: number; allDone
   );
 }
 
+/** Atelier scénarisé « Stuxnet : centrifugeuses sous sabotage ». */
 export default function StuxnetLab({ onCompleted }: { onCompleted: () => void }) {
   return (
     <ChoiceLab

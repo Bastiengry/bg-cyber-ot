@@ -4,14 +4,22 @@ import { Colors, Spacing } from '@/constants/theme';
 import { Card, Pill, ProgressBar, Screen, Title } from '@/components/ui';
 import { COURSE_MODULES } from '@/data/courses';
 import { LABS } from '@/data/labs-registry';
-import { useProgress } from '@/lib/progress';
+import { isPassingScore, useProgress } from '@/lib/progress';
 
+/**
+ * Tableau de bord (onglet Accueil) : progression globale, reprise du
+ * parcours là où l'apprenant s'est arrêté et accès direct aux ateliers.
+ */
 export default function Home() {
-  const { totals, isLabDone, isLessonDone } = useProgress();
+  const { totals, isLabDone, isLessonDone, state } = useProgress();
 
-  const nextModule =
-    COURSE_MODULES.find((m) => m.lessons.some((l) => !isLessonDone(l.id))) ?? COURSE_MODULES[0];
-  const doneInNext = nextModule.lessons.filter((l) => isLessonDone(l.id)).length;
+  // Reprise : d'abord le premier module avec une leçon non lue, sinon le
+  // premier module dont le quiz n'est pas encore validé.
+  const unreadModule = COURSE_MODULES.find((m) => m.lessons.some((l) => !isLessonDone(l.id)));
+  const quizModule = unreadModule
+    ? undefined
+    : COURSE_MODULES.find((m) => !isPassingScore(state.quizScores[m.id]));
+  const doneInNext = unreadModule ? unreadModule.lessons.filter((l) => isLessonDone(l.id)).length : 0;
 
   return (
     <Screen indicator>
@@ -30,18 +38,36 @@ export default function Home() {
         </View>
       </Card>
 
-      <Card onPress={() => router.push({ pathname: '/module/[id]', params: { id: nextModule.id } })}>
-        <View style={styles.row}>
-          <Text style={styles.emoji}>{nextModule.emoji}</Text>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle}>Continuer : {nextModule.title}</Text>
-            <Text style={styles.cardSub}>
-              Leçon {Math.min(doneInNext + 1, nextModule.lessons.length)} / {nextModule.lessons.length}
-            </Text>
+      {unreadModule ? (
+        <Card onPress={() => router.push({ pathname: '/module/[id]', params: { id: unreadModule.id } })}>
+          <View style={styles.row}>
+            <Text style={styles.emoji}>{unreadModule.emoji}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>Continuer : {unreadModule.title}</Text>
+              <Text style={styles.cardSub}>
+                Leçon {doneInNext + 1} / {unreadModule.lessons.length}
+              </Text>
+            </View>
+            <Text style={styles.chevron}>→</Text>
           </View>
-          <Text style={styles.chevron}>→</Text>
-        </View>
-      </Card>
+        </Card>
+      ) : quizModule ? (
+        <Card onPress={() => router.push({ pathname: '/quiz/[id]', params: { id: quizModule.id } })}>
+          <View style={styles.row}>
+            <Text style={styles.emoji}>{quizModule.emoji}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>Valider : {quizModule.title}</Text>
+              <Text style={styles.cardSub}>Toutes les leçons sont lues · quiz à réussir (80 %)</Text>
+            </View>
+            <Text style={styles.chevron}>→</Text>
+          </View>
+        </Card>
+      ) : (
+        <Card style={{ borderColor: Colors.accent }}>
+          <Text style={styles.cardTitle}>🎓 Programme terminé</Text>
+          <Text style={styles.cardSub}>Toutes les leçons sont lues et tous les quiz validés.</Text>
+        </Card>
+      )}
 
       <Text style={styles.section}>Ateliers du moment</Text>
       {LABS.map((lab) => {
@@ -58,7 +84,7 @@ export default function Home() {
       <Card style={{ opacity: 0.9 }}>
         <Text style={styles.bodyText}>
           1. Lisez les modules de cours, leçon par leçon.{'\n'}
-          2. Validez chaque module par son quiz de 5 questions.{'\n'}
+          2. Validez chaque module par son quiz (80 % de bonnes réponses).{'\n'}
           3. Faites les ateliers pratiques : ils reprennent des situations réelles
           (écriture Modbus non autorisée, pivot IT→OT, incident Danfoss, analyse de logs,
           segmentation).{'\n'}
@@ -69,6 +95,7 @@ export default function Home() {
   );
 }
 
+/** Compteur « valeur / libellé » du bloc de progression. */
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ alignItems: 'center', flex: 1 }}>

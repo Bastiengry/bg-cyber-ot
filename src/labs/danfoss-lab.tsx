@@ -165,6 +165,10 @@ function tempColor(t: number) {
   return Colors.red;
 }
 
+/**
+ * Parc de 12 magasins frigorifiques : les températures dérivent pendant le
+ * sabotage (étape 5 et suivantes) puis reviennent au froid une fois défendu.
+ */
 export function DanfossVisual({ phaseIdx, allDone }: { phaseIdx: number; allDone: boolean }) {
   const sabotaged = phaseIdx >= 4;
   const defended = allDone;
@@ -243,6 +247,7 @@ export function DanfossVisual({ phaseIdx, allDone }: { phaseIdx: number; allDone
   );
 }
 
+/** Atelier scénarisé « Dégivrage forcé : Danfoss ». */
 export default function DanfossLab({ onCompleted }: { onCompleted: () => void }) {
   return (
     <ChoiceLab

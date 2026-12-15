@@ -1,3 +1,4 @@
+/** Journal de l'atelier de triage ; `why` justifie le verdict attendu. */
 export type TriageLog = {
   id: string;
   time: string;
@@ -7,6 +8,7 @@ export type TriageLog = {
   why: string;
 };
 
+/** Journaux à classer dans l'atelier « Triage de journaux ». */
 export const TRIAGE_LOGS: TriageLog[] = [
   {
     id: 'log-1',
@@ -106,6 +108,7 @@ export const TRIAGE_LOGS: TriageLog[] = [
   },
 ];
 
+/** Actif de l'atelier de zonage et la zone Purdue attendue. */
 export type ZonageItem = {
   id: string;
   asset: string;
@@ -114,6 +117,7 @@ export type ZonageItem = {
   why: string;
 };
 
+/** Actifs à placer dans l'atelier « Zonage Purdue ». */
 export const ZONAGE_ITEMS: ZonageItem[] = [
   {
     id: 'z-1',
@@ -173,4 +177,93 @@ export const ZONAGE_ITEMS: ZonageItem[] = [
   },
 ];
 
+/** Zones proposées, du procédé vers le SI d'entreprise. */
 export const ZONAGE_ZONES = ['Purdue 0-1', 'Purdue 2', 'Purdue 3', 'DMZ 3.5', 'Purdue 4-5'] as const;
+
+/** Décisions possibles face à une vulnérabilité, de la plus urgente à la moins urgente. */
+export const VULN_ACTIONS = ['Corriger en urgence', 'Mesure compensatoire', 'Planifier'] as const;
+
+/** Décision attendue pour une vulnérabilité de l'atelier de priorisation. */
+export type VulnAction = (typeof VULN_ACTIONS)[number];
+
+/**
+ * Vulnérabilité (fictive, descriptions génériques) de l'atelier « Priorisation
+ * de vulnérabilités » : `context` donne l'exposition et la criticité qui
+ * justifient la décision `expected`.
+ */
+export type VulnItem = {
+  id: string;
+  label: string;
+  asset: string;
+  context: string;
+  expected: VulnAction;
+  why: string;
+};
+
+/** Vulnérabilités à prioriser, dans un même contexte d'usine. */
+export const VULN_ITEMS: VulnItem[] = [
+  {
+    id: 'v-1',
+    label: 'Vuln. A — exécution de code à distance non authentifiée',
+    asset: 'Passerelle VPN de télémaintenance, exposée sur Internet',
+    context: 'Exploitation active signalée (catalogue KEV de la CISA), correctif éditeur disponible.',
+    expected: 'Corriger en urgence',
+    why: 'Exposée sur Internet, exploitée activement, correctif disponible : c’est la combinaison qui ne se discute pas. Correctif immédiat (ou coupure du service le temps de corriger).',
+  },
+  {
+    id: 'v-2',
+    label: 'Vuln. B — déni de service par paquet malformé',
+    asset: 'Automate de sécurité de la ligne de cuisson, en production 24/7',
+    context: 'Pas de correctif qualifié par l’intégrateur ; prochain arrêt technique dans 5 mois. Accessible depuis le VLAN supervision.',
+    expected: 'Mesure compensatoire',
+    why: 'Patcher un automate en production sans qualification est risqué. On réduit l’exposition (ACL limitant l’accès aux seuls postes d’ingénierie, IDS) et on planifie le correctif à l’arrêt technique.',
+  },
+  {
+    id: 'v-3',
+    label: 'Vuln. C — élévation de privilèges locale',
+    asset: 'Poste de consultation isolé du laboratoire qualité, sans accès réseau OT',
+    context: 'Exploitation nécessitant une session locale ; aucun exploit public.',
+    expected: 'Planifier',
+    why: 'Faible exposition, faible impact : la correction suit le cycle normal de maintenance.',
+  },
+  {
+    id: 'v-4',
+    label: 'Vuln. D — contournement d’authentification de l’interface web',
+    asset: 'Régulateur de froid dont l’interface d’administration est joignable depuis Internet',
+    context: 'Avis CERT-FR publié, scans massifs observés, mise à jour firmware disponible.',
+    expected: 'Corriger en urgence',
+    why: 'C’est le scénario Danfoss : interface exposée + contournement d’authentification + scans actifs. Retirer l’exposition et mettre à jour sans attendre.',
+  },
+  {
+    id: 'v-5',
+    label: 'Vuln. E — identifiants codés en dur',
+    asset: 'IHM de conduite d’un modèle en fin de support',
+    context: 'Aucun correctif ne sera publié ; IHM accessible uniquement depuis le VLAN de conduite.',
+    expected: 'Mesure compensatoire',
+    why: 'Sans correctif possible, on compense : filtrage strict, surveillance des connexions, durcissement du poste, et budget de remplacement du matériel obsolète.',
+  },
+  {
+    id: 'v-6',
+    label: 'Vuln. F — fuite d’informations (version du serveur)',
+    asset: 'Serveur historian en DMZ industrielle',
+    context: 'Score CVSS faible, aucune exploitation connue, correctif inclus dans la mise à jour trimestrielle.',
+    expected: 'Planifier',
+    why: 'Impact limité et pas d’exploitation : la mise à jour trimestrielle planifiée suffit.',
+  },
+  {
+    id: 'v-7',
+    label: 'Vuln. G — injection de commandes',
+    asset: 'Variateurs de la station de pompage, joignables depuis le réseau de supervision',
+    context: 'Score CVSS critique ; l’éditeur demande un essai sur banc avant déploiement ; exploit public récent.',
+    expected: 'Mesure compensatoire',
+    why: 'Critique mais non patchable sans essais : on isole immédiatement (ACL, segmentation, IPS en coupure) pendant la qualification du correctif, puis on corrige en fenêtre.',
+  },
+  {
+    id: 'v-8',
+    label: 'Vuln. H — exécution de code via document piégé',
+    asset: 'Messagerie des postes bureautiques de l’usine',
+    context: 'Exploitation active par campagnes d’hameçonnage, correctif éditeur publié, déploiement automatisé possible.',
+    expected: 'Corriger en urgence',
+    why: 'Exploitée activement et corrigeable sans risque procédé : le poste bureautique est souvent le premier maillon d’un pivot IT → OT.',
+  },
+];

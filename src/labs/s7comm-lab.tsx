@@ -4,7 +4,8 @@ const OBJECTIVES = [
   'Cartographier un automate S7 exposé',
   'Rejouer une lecture sans authentification',
   'Comprendre l’arrêt CPU non authentifié',
-  'Appliquer les protections Siemens et le filtrage réseau',
+  'Appliquer les protections côté automate Siemens',
+  'Filtrer S7comm au pare-feu (ACL)',
 ];
 
 const PHASES: LabPhase[] = [
@@ -178,6 +179,7 @@ const PHASES: LabPhase[] = [
   },
 ];
 
+/** Atelier scénarisé « S7comm : STOP sans mot de passe » (moteur ChoiceLab). */
 export default function S7CommLab({ onCompleted }: { onCompleted: () => void }) {
   return (
     <ChoiceLab

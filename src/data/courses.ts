@@ -1,3 +1,4 @@
+/** Leçon : paragraphes à lire puis points clés « À retenir ». */
 export type Lesson = {
   id: string;
   title: string;
@@ -6,6 +7,7 @@ export type Lesson = {
   keyPoints: string[];
 };
 
+/** Module de cours : suite de leçons validée par un quiz (même `id`). */
 export type CourseModule = {
   id: string;
   title: string;
@@ -15,6 +17,7 @@ export type CourseModule = {
   lessons: Lesson[];
 };
 
+/** Programme de formation, dans l'ordre pédagogique. */
 export const COURSE_MODULES: CourseModule[] = [
   {
     id: 'fondamentaux-ot',
@@ -922,6 +925,168 @@ export const COURSE_MODULES: CourseModule[] = [
           'Stuxnet a traversé l\u2019air gap par USB : le vecteur reste d\u2019actualité.',
           'Liste blanche USB, clés chiffrées répertoriées, PC de maintenance dédiés et scannés.',
           'Matériel prestataire déclaré et scanné à l\u2019entrée : règle contractuelle.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'analyse-risque',
+    title: 'Analyse de risque cyber OT',
+    subtitle: 'Relier menaces cyber et dangers du procédé pour décider où investir',
+    emoji: '🎯',
+    level: 'Intermédiaire',
+    lessons: [
+      {
+        id: 'hazop-cyberpha',
+        title: 'Du HAZOP au CyberPHA',
+        duration: '9 min',
+        body: [
+          'Les industriels maîtrisent depuis longtemps l’analyse des dangers procédé : HAZOP, analyse de couches de protection (LOPA), études de sûreté de fonctionnement. Ces méthodes recensent les causes initiatrices (défaillance de vanne, erreur opérateur, perte d’utilité) et vérifient que des barrières suffisantes empêchent l’événement redouté : explosion, rejet toxique, casse machine. Historiquement, elles supposent des défaillances aléatoires et indépendantes.',
+          'Le CyberPHA reprend la même grille en ajoutant une cause initiatrice nouvelle : l’action malveillante délibérée sur un système programmable. La différence est de taille, car un attaquant ne tombe pas en panne au hasard : il peut déclencher plusieurs défaillances à la fois et neutraliser en même temps l’alarme qui devait les signaler. Une barrière jugée indépendante dans une LOPA classique ne l’est plus si elle partage le même réseau, le même poste d’ingénierie ou le même mot de passe que le système de conduite.',
+          'L’exercice consiste donc à distinguer les barrières « piratables » (automate, SIS programmable, IHM, alarme logicielle) des barrières physiques non programmables : soupape de sûreté, disque de rupture, clapet mécanique, limiteur de survitesse mécanique, cuvette de rétention. Ces dernières restent efficaces quel que soit l’état du réseau. Le résultat d’un CyberPHA est une liste de scénarios où seule une barrière piratable sépare l’attaquant d’une conséquence grave : ce sont eux qui justifient en priorité segmentation, durcissement et surveillance.',
+        ],
+        keyPoints: [
+          'Le CyberPHA ajoute l’attaque délibérée comme cause initiatrice dans l’analyse des dangers.',
+          'Un attaquant peut provoquer plusieurs défaillances simultanées et masquer les alarmes.',
+          'Les barrières physiques non programmables (soupape, disque de rupture) résistent à toute cyberattaque.',
+        ],
+      },
+      {
+        id: 'iec62443-3-2-zcr',
+        title: 'IEC 62443-3-2 pas à pas',
+        duration: '10 min',
+        body: [
+          'La partie 3-2 de l’IEC 62443 décrit comment évaluer le risque d’un système et en déduire des zones, des conduits et des niveaux de sécurité cibles. Elle s’organise en sept exigences, les ZCR (Zone and Conduit Requirements). ZCR 1 : identifier le système considéré (SUC, System under Consideration), ses frontières et ses points d’accès. ZCR 2 : réaliser une évaluation initiale du risque, souvent sur le pire cas, pour mesurer l’enjeu global.',
+          'ZCR 3 : partitionner le SUC en zones (actifs partageant les mêmes exigences de sécurité) reliées par des conduits (canaux de communication contrôlés). Les systèmes de sécurité (SIS), les équipements sans fil ou les accès distants forment en général des zones distinctes. ZCR 4 : comparer le risque initial au risque tolérable défini par l’organisation ; s’il est déjà acceptable, l’analyse peut s’arrêter là. ZCR 5 : sinon, mener une évaluation détaillée par zone et par conduit, menace par menace, en tenant compte des contre-mesures existantes.',
+          'Cette évaluation détaillée fixe pour chaque zone un Security Level cible (SL-T, de 1 à 4) qui exprime le niveau d’attaquant contre lequel elle doit tenir. ZCR 6 : documenter le tout dans les exigences de cybersécurité (CRS, Cybersecurity Requirements Specification) qui serviront de base aux appels d’offres et à l’intégrateur. ZCR 7 : faire approuver ces exigences par le propriétaire de l’actif, qui reste responsable du risque résiduel. Le document vit ensuite avec l’installation et se révise à chaque modification significative.',
+        ],
+        keyPoints: [
+          'Sept exigences ZCR : SUC, évaluation initiale, partition, comparaison au tolérable, évaluation détaillée, CRS, approbation.',
+          'Chaque zone reçoit un Security Level cible (SL-T) issu de l’évaluation détaillée.',
+          'Le propriétaire de l’actif approuve les exigences et porte le risque résiduel.',
+        ],
+      },
+      {
+        id: 'ebios-rm-industrie',
+        title: 'EBIOS Risk Manager appliqué à un site industriel',
+        duration: '9 min',
+        body: [
+          'EBIOS Risk Manager est la méthode d’appréciation des risques publiée par l’ANSSI en 2018. Elle se déroule en cinq ateliers. Atelier 1 : le cadrage et le socle de sécurité, c’est-à-dire les valeurs métier à protéger, les événements redoutés et l’écart aux référentiels applicables (guide ANSSI des systèmes industriels, IEC 62443, NIS2). Atelier 2 : les sources de risque et leurs objectifs visés (cybercriminel cherchant une rançon, État cherchant le sabotage, militant, initié malveillant).',
+          'Atelier 3 : les scénarios stratégiques, vus à l’échelle de l’écosystème. C’est l’atelier le plus utile en OT, car il oblige à cartographier les parties prenantes : intégrateurs, mainteneurs avec télémaintenance, fabricants qui livrent des mises à jour, sous-traitants de nettoyage industriel qui accèdent aux postes. Beaucoup d’attaques passent par ces tiers plutôt que par une intrusion frontale. Atelier 4 : les scénarios opérationnels, décrits comme une chaîne d’actions techniques (accès initial, mouvement latéral, action sur le procédé), que l’on peut rapprocher de MITRE ATT&CK for ICS.',
+          'Atelier 5 : le traitement du risque, avec un plan de mesures priorisé et le risque résiduel accepté par la direction. Dans une usine, la méthode gagne à être menée avec l’exploitation, la maintenance et le responsable sécurité des procédés, pas seulement avec la DSI : ce sont eux qui savent quelles conséquences sont graves et quelles mesures sont réalistes sans arrêter la production. EBIOS RM et l’IEC 62443-3-2 sont complémentaires : la première éclaire les menaces et l’écosystème, la seconde traduit le résultat en zones, conduits et niveaux de sécurité.',
+        ],
+        keyPoints: [
+          'Cinq ateliers : socle, sources de risque, scénarios stratégiques, scénarios opérationnels, traitement.',
+          'L’atelier 3 met en lumière les tiers (mainteneurs, intégrateurs) souvent vecteurs d’attaque en OT.',
+          'Mener l’analyse avec l’exploitation et la sécurité procédé, pas seulement avec l’IT.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'vulnerabilites-ot',
+    title: 'Gestion des vulnérabilités OT',
+    subtitle: 'Lire un avis, prioriser avec méthode, corriger sans arrêter l’usine',
+    emoji: '🩹',
+    level: 'Intermédiaire',
+    lessons: [
+      {
+        id: 'lire-avis-ics',
+        title: 'Lire un avis de sécurité ICS',
+        duration: '8 min',
+        body: [
+          'Une vulnérabilité publiée porte un identifiant CVE et, le plus souvent, un score CVSS. La version 3.1 du CVSS reste la plus répandue ; la version 4.0, publiée fin 2023 par le FIRST, la complète avec des métriques mieux adaptées aux conséquences physiques. Le score de base décrit la gravité intrinsèque : vecteur d’accès (réseau, adjacent, local, physique), complexité, privilèges requis, interaction utilisateur et impact sur la confidentialité, l’intégrité et la disponibilité.',
+          'En OT, les sources à suivre sont d’abord les avis des fabricants, publiés par leurs équipes de réponse produit (PSIRT) : Siemens ProductCERT, Schneider Electric, Rockwell Automation, ABB… Ils précisent les versions concernées, les correctifs et les mesures de contournement. La CISA publie de son côté des avis ICS (références ICSA) qui synthétisent ces informations, et le CERT-FR diffuse des avis et des alertes en français. Abonnez-vous aux flux qui correspondent à votre inventaire plutôt qu’à tout le catalogue.',
+          'Lire un avis, c’est répondre à quatre questions : ai-je ce produit et cette version (d’où l’importance de l’inventaire) ? Le composant vulnérable est-il activé chez moi (un serveur web désactivé n’est pas exposé) ? Le vecteur est-il atteignable depuis une zone où un attaquant peut se trouver ? Existe-t-il un correctif qualifié ou seulement des mesures de contournement ? Sans inventaire fiable des versions de firmware, cette lecture est impossible.',
+        ],
+        keyPoints: [
+          'CVE identifie la faille, CVSS (3.1 ou 4.0) en mesure la gravité intrinsèque.',
+          'Sources prioritaires : PSIRT des fabricants, avis ICSA de la CISA, CERT-FR.',
+          'Sans inventaire précis des versions, on ne peut pas savoir si un avis nous concerne.',
+        ],
+      },
+      {
+        id: 'prioriser-vulns',
+        title: 'Prioriser au-delà du score CVSS',
+        duration: '9 min',
+        body: [
+          'Un site industriel peut accumuler des centaines de vulnérabilités connues, impossibles à corriger toutes. Trier uniquement par score CVSS conduit à des erreurs : une faille notée 9,8 sur un équipement isolé dans une zone bien filtrée peut être moins urgente qu’une faille notée 7,5 sur une passerelle exposée à Internet et déjà exploitée par des attaquants. Le score de base ignore votre contexte.',
+          'Trois aides complètent le CVSS. Le catalogue KEV (Known Exploited Vulnerabilities) de la CISA liste les failles dont l’exploitation réelle est avérée : une entrée KEV sur un actif exposé est une urgence. L’EPSS, publié par le FIRST, estime la probabilité d’exploitation dans les 30 jours suivants. Enfin, la méthode SSVC (Stakeholder-Specific Vulnerability Categorization), promue par la CISA, remplace le score par un arbre de décision : exploitation constatée, automatisable ou non, impact sur la mission, et aboutit à quatre décisions : Track, Track*, Attend, Act.',
+          'Le contexte OT ajoute deux critères décisifs : l’exposition réseau (l’actif est-il joignable depuis Internet, l’IT, la DMZ ou seulement depuis sa cellule ?) et la conséquence procédé (que se passe-t-il physiquement si l’équipement est arrêté ou manipulé ?). Une méthode simple consiste à croiser exploitation avérée, exposition et conséquence pour classer chaque vulnérabilité en « corriger en urgence », « mesure compensatoire puis fenêtre planifiée » ou « suivre lors de la maintenance normale ».',
+        ],
+        keyPoints: [
+          'Le CVSS de base ignore l’exposition réelle et la conséquence sur le procédé.',
+          'KEV (exploitation avérée), EPSS (probabilité) et SSVC (Track, Track*, Attend, Act) affinent la décision.',
+          'En OT, croiser exploitation, exposition réseau et conséquence physique.',
+        ],
+      },
+      {
+        id: 'patch-management-ot',
+        title: 'Patch management OT et mesures compensatoires',
+        duration: '10 min',
+        body: [
+          'Appliquer un correctif sur un automate ou un serveur SCADA n’a rien d’anodin : redémarrage, risque d’incompatibilité avec le projet d’ingénierie, perte éventuelle de garantie ou de certification. La première étape est donc de vérifier que le correctif est qualifié par le fabricant du système de conduite pour votre version, puis de le tester sur un banc ou un environnement représentatif avant de l’installer en production, pendant une fenêtre d’arrêt planifiée et avec une sauvegarde vérifiée permettant le retour arrière.',
+          'Quand le correctif n’existe pas, n’est pas qualifié ou ne peut être installé avant le prochain arrêt technique, on met en place des mesures compensatoires. Le patch virtuel consiste à bloquer l’exploitation au niveau réseau, par une règle d’IPS industriel ou de pare-feu applicatif. La segmentation réduit l’exposition en limitant qui peut joindre le service vulnérable. Le durcissement désactive le composant concerné (serveur web, service inutile) ou impose une authentification. La surveillance ajoute une règle de détection ciblée sur la tentative d’exploitation.',
+          'Chaque vulnérabilité non corrigée doit faire l’objet d’une dérogation tracée : actif concerné, mesure compensatoire appliquée, responsable, date de réexamen et échéance de correction (par exemple au prochain arrêt annuel). Sans ce suivi, les mesures provisoires deviennent définitives et oubliées. Les indicateurs utiles pour la direction ne sont pas le nombre brut de failles, mais la part des vulnérabilités exploitées et exposées qui sont traitées dans les délais fixés.',
+        ],
+        keyPoints: [
+          'Correctif qualifié par le fabricant, testé sur banc, installé en fenêtre avec retour arrière possible.',
+          'Sans correctif : patch virtuel IPS, segmentation, désactivation du service, détection ciblée.',
+          'Toute vulnérabilité laissée ouverte fait l’objet d’une dérogation datée et réexaminée.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'menaces-actuelles',
+    title: 'Menaces OT récentes (2022-2024)',
+    subtitle: 'Industroyer2, Pipedream, CyberAv3ngers, FrostyGoop, Volt Typhoon',
+    emoji: '🛰️',
+    level: 'Avancé',
+    lessons: [
+      {
+        id: 'industroyer2-pipedream',
+        title: 'Industroyer2 et Pipedream (2022)',
+        duration: '9 min',
+        body: [
+          'En avril 2022, en pleine guerre en Ukraine, le groupe Sandworm, attribué au renseignement militaire russe, a tenté de couper l’électricité d’un fournisseur ukrainien avec Industroyer2. Héritier de l’Industroyer de 2016, ce maliciel parlait directement le protocole IEC 60870-5-104 pour envoyer des ordres d’ouverture de disjoncteurs en sous-station, avec une configuration codée en dur propre à la cible. Il était accompagné du destructeur CaddyWiper, chargé d’effacer les systèmes pour retarder le rétablissement.',
+          'L’attaque a été déjouée par le CERT-UA avec l’appui d’ESET, avant que les commandes ne produisent leur effet. Leçons : les protocoles de téléconduite sans authentification restent exploitables, les attaquants préparent des charges sur mesure pour une cible précise, et l’association d’une action sur le procédé avec un effacement des systèmes vise à prolonger la panne. La capacité de reprise en conduite manuelle et des sauvegardes hors ligne sont décisives.',
+          'La même année, un avis conjoint de la CISA, du DOE, de la NSA et du FBI (avril 2022) a révélé Pipedream, aussi appelé Incontroller : une boîte à outils modulaire visant notamment les automates Schneider Electric Modicon, les automates Omron Sysmac NX et les serveurs OPC UA. Particularité : elle a été découverte avant d’avoir été employée contre une cible. Elle montre qu’un acteur étatique peut industrialiser des capacités d’attaque contre des équipements très répandus, utilisables dans de nombreux secteurs.',
+        ],
+        keyPoints: [
+          'Industroyer2 (2022, Sandworm) : commandes IEC-104 sur disjoncteurs et effaceur CaddyWiper, déjoué par CERT-UA et ESET.',
+          'Pipedream/Incontroller : boîte à outils visant Modicon, Omron Sysmac NX et OPC UA, découverte avant emploi.',
+          'Reprise manuelle et sauvegardes hors ligne limitent l’effet d’une attaque destructrice.',
+        ],
+      },
+      {
+        id: 'cyberav3ngers-frostygoop',
+        title: 'CyberAv3ngers et FrostyGoop',
+        duration: '9 min',
+        body: [
+          'Fin 2023, le groupe CyberAv3ngers, lié selon les autorités américaines aux Gardiens de la révolution iraniens, a compromis des automates Unitronics de la gamme Vision exposés sur Internet, dont celui d’une station de surpression de la Municipal Water Authority d’Aliquippa en Pennsylvanie. Aucune technique avancée : les équipements étaient accessibles directement et protégés par un mot de passe par défaut. Les attaquants ont affiché un message de revendication sur l’écran ; l’exploitant est passé en conduite manuelle. L’avis CISA AA23-335A a détaillé les mesures : changer les mots de passe, retirer l’exposition Internet, activer l’authentification multifacteur pour les accès distants.',
+          'En janvier 2024, à Lviv en Ukraine, une attaque contre une entreprise de chauffage urbain a privé de chauffage plus de 600 immeubles pendant environ 48 heures, en plein hiver. Le maliciel, baptisé FrostyGoop et décrit par Dragos en juillet 2024, envoyait des commandes Modbus TCP à des contrôleurs ENCO pour fausser leurs mesures et leur fonctionnement. C’est l’un des premiers cas documentés de maliciel utilisant Modbus pour produire un effet physique réel.',
+          'Ces deux cas partagent un enseignement simple : l’exposition directe d’équipements OT et l’absence d’authentification des protocoles suffisent à un attaquant peu sophistiqué. Les mesures de base (inventaire des expositions Internet, mots de passe changés, filtrage du port 502 et des ports constructeur, détection des écritures inhabituelles) auraient empêché ou fortement limité ces incidents.',
+        ],
+        keyPoints: [
+          'CyberAv3ngers (fin 2023) : automates Unitronics exposés avec mot de passe par défaut, dont Aliquippa.',
+          'FrostyGoop (janvier 2024, Lviv) : Modbus TCP vers des contrôleurs ENCO, 600+ immeubles sans chauffage.',
+          'Exposition Internet et protocoles sans authentification suffisent à des attaquants peu avancés.',
+        ],
+      },
+      {
+        id: 'volt-typhoon',
+        title: 'Volt Typhoon : le pré-positionnement',
+        duration: '8 min',
+        body: [
+          'En février 2024, l’avis conjoint AA24-038A des agences américaines et de leurs partenaires a décrit Volt Typhoon, un acteur attribué à la Chine, présent dans des réseaux d’infrastructures critiques américaines : énergie, eau, transports, communications. Son objectif apparent n’est ni le vol de données ni la rançon, mais le pré-positionnement : s’installer durablement pour pouvoir perturber ces infrastructures en cas de crise ou de conflit. Dans certaines victimes, la présence a pu durer plusieurs années avant détection.',
+          'Sa signature est le « living off the land » : plutôt que des maliciels, l’attaquant utilise les outils légitimes déjà présents (commandes d’administration Windows, PowerShell, outils réseau intégrés) et des comptes valides volés. Il passe par des routeurs de petits bureaux (SOHO) en fin de vie, compromis pour masquer son origine : le botnet dit KV, constitué de tels routeurs, a été démantelé par le FBI début 2024. Ces techniques échappent largement aux antivirus fondés sur des signatures.',
+          'Pour un exploitant, la défense repose sur des fondamentaux exigeants : journalisation et rétention suffisante des journaux d’authentification et d’administration, recherche de comportements anormaux plutôt que de fichiers malveillants, remplacement des équipements réseau en fin de support, MFA sur les accès d’administration, et surtout segmentation IT/OT solide pour qu’un attaquant installé dans l’IT ne puisse pas atteindre le procédé. La chasse aux menaces (threat hunting) régulière devient nécessaire.',
+        ],
+        keyPoints: [
+          'Volt Typhoon (avis AA24-038A, 2024) : pré-positionnement dans les infrastructures critiques pour une perturbation future.',
+          'Living off the land : outils légitimes, comptes valides, routeurs SOHO en fin de vie (botnet KV).',
+          'Défense : journaux conservés, détection comportementale, équipements supportés, segmentation IT/OT.',
         ],
       },
     ],

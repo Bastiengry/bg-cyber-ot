@@ -249,7 +249,7 @@ describe('ZonageLab — placement des actifs dans les zones Purdue', () => {
       expect(zoneButton).toBeTruthy();
       await press(zoneButton!);
       expect(jsonOf(tree)).toContain('Correct');
-      const next = pressablesOf(tree).find((p) => buttonLabel(p) === 'Actif suivant');
+      const next = pressablesOf(tree).find((p) => buttonLabel(p) === (i + 1 < ZONAGE_ITEMS.length ? 'Actif suivant' : 'Voir mon résultat'));
       await press(next!);
     }
 

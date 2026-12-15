@@ -36,9 +36,33 @@ const DOC_CSS = `
   footer { margin-top: 48px; border-top: 1px solid #d7dee6; padding-top: 10px; color: #8a97a5; font-size: 11px; }
 `;
 
-export function buildCourseHtml(moduleId?: string): string {
+/**
+ * Résout les modules à exporter : le module demandé s'il existe, sinon tout
+ * le cours (identifiant absent ou inconnu).
+ */
+function resolveModules(moduleId?: string) {
   const found = moduleId ? COURSE_MODULES.filter((m) => m.id === moduleId) : [];
-  const mods = found.length > 0 ? found : COURSE_MODULES;
+  return found.length > 0 ? found : COURSE_MODULES;
+}
+
+/**
+ * Nom du fichier Word exporté. Il reflète le contenu réellement exporté : un
+ * identifiant inconnu retombe sur le cours complet, et seuls des caractères
+ * sûrs pour un nom de fichier sont conservés.
+ */
+export function exportFileName(moduleId?: string): string {
+  const mod = moduleId ? COURSE_MODULES.find((m) => m.id === moduleId) : undefined;
+  if (!mod) return 'bg-cyber-ot-cours.doc';
+  return `bg-cyber-ot-${mod.id.replace(/[^a-z0-9-]/gi, '_')}.doc`;
+}
+
+/**
+ * Construit le document HTML imprimable d'un module, ou du cours complet
+ * (avec sommaire) si `moduleId` est absent ou inconnu. Tout le contenu est
+ * échappé ; le HTML sert aussi bien au PDF qu'à l'export Word.
+ */
+export function buildCourseHtml(moduleId?: string): string {
+  const mods = resolveModules(moduleId);
   const fullCourse = mods.length === COURSE_MODULES.length;
   const title = fullCourse ? 'Formation Cybersécurité OT — cours complet' : mods[0].title;
 
@@ -94,6 +118,7 @@ export function buildCourseHtml(moduleId?: string): string {
 </html>`;
 }
 
+/** Ouvre la feuille de partage système, ou échoue si elle est indisponible. */
 async function shareFile(uri: string, mimeType: string, failMessage: string): Promise<void> {
   if (await Sharing.isAvailableAsync()) {
     await Sharing.shareAsync(uri, { mimeType, dialogTitle: 'Exporter le cours' });
@@ -102,16 +127,20 @@ async function shareFile(uri: string, mimeType: string, failMessage: string): Pr
   }
 }
 
+/** Génère le PDF d'un module (ou du cours complet) et le partage. */
 export async function exportCoursePdf(moduleId?: string): Promise<void> {
   const html = buildCourseHtml(moduleId);
   const { uri } = await Print.printToFileAsync({ html });
   await shareFile(uri, 'application/pdf', "Le partage n'est pas disponible sur cet appareil");
 }
 
+/**
+ * Génère un fichier `.doc` (HTML lisible par Word) d'un module ou du cours
+ * complet dans le cache de l'application, puis le partage.
+ */
 export async function exportCourseDoc(moduleId?: string): Promise<void> {
   const html = buildCourseHtml(moduleId);
-  const name = moduleId ? `bg-cyber-ot-${moduleId}.doc` : 'bg-cyber-ot-cours.doc';
-  const file = new FileSystem.File(FileSystem.Paths.cache, name);
+  const file = new FileSystem.File(FileSystem.Paths.cache, exportFileName(moduleId));
   file.write(html);
   await shareFile(file.uri, 'application/msword', "Le partage n'est pas disponible sur cet appareil");
 }

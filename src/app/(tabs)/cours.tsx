@@ -5,7 +5,7 @@ import { Colors, Spacing } from '@/constants/theme';
 import { Card, Pill, ProgressBar, PrimaryButton, Screen, Title } from '@/components/ui';
 import { COURSE_MODULES } from '@/data/courses';
 import { exportCourseDoc, exportCoursePdf } from '@/lib/export';
-import { useProgress } from '@/lib/progress';
+import { isPassingScore, useProgress } from '@/lib/progress';
 
 const TOTAL_MODULES = COURSE_MODULES.length;
 const TOTAL_LESSONS = COURSE_MODULES.reduce((n, m) => n + m.lessons.length, 0);
@@ -16,6 +16,10 @@ const LEVEL_TONE = {
   'Avancé': 'amber',
 } as const;
 
+/**
+ * Onglet Cours : liste des modules avec leur avancement et export du cours
+ * complet en PDF ou Word.
+ */
 export default function Cours() {
   const { isLessonDone, isQuizDone, state } = useProgress();
   const [busy, setBusy] = useState<'pdf' | 'doc' | null>(null);
@@ -64,7 +68,7 @@ export default function Cours() {
 
       {COURSE_MODULES.map((mod, index) => {
         const doneCount = mod.lessons.filter((l) => isLessonDone(l.id)).length;
-        const pct = Math.round((doneCount / mod.lessons.length) * 100);
+        const pct = mod.lessons.length ? Math.round((doneCount / mod.lessons.length) * 100) : 0;
         const quiz = state.quizScores[mod.id];
         return (
           <Card key={mod.id} onPress={() => router.push({ pathname: '/module/[id]', params: { id: mod.id } })} style={styles.card}>
@@ -76,7 +80,7 @@ export default function Cours() {
                 <Text style={styles.subtitle}>{mod.subtitle}</Text>
               </View>
               {isQuizDone(mod.id) && quiz ? (
-                <Pill label={`${quiz.correct}/${quiz.total}`} tone="accent" />
+                <Pill label={`${quiz.correct}/${quiz.total}`} tone={isPassingScore(quiz) ? 'accent' : 'amber'} />
               ) : (
                 <Pill label={mod.level} tone={LEVEL_TONE[mod.level]} />
               )}

@@ -3,8 +3,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Card, Pill, Screen, Title } from '@/components/ui';
 import { Colors, Spacing } from '@/constants/theme';
 import { LABS } from '@/data/labs-registry';
-import { labScoreKey, useProgress } from '@/lib/progress';
+import { isPassingScore, labScoreKey, useProgress } from '@/lib/progress';
 
+/** Onglet Ateliers : liste des ateliers pratiques et leur statut. */
 export default function Ateliers() {
   const { isLabDone, state } = useProgress();
 
@@ -28,7 +29,14 @@ export default function Ateliers() {
                   <Text style={styles.title}>{lab.title}</Text>
                   <Text style={styles.subtitle}>{lab.subtitle}</Text>
                 </View>
-                {done ? <Pill label={score ? `${score.correct}/${score.total}` : 'Terminé'} tone="accent" /> : <Pill label={lab.tag} tone="amber" />}
+                {done ? (
+                  <Pill
+                    label={score ? `${score.correct}/${score.total}` : 'Terminé'}
+                    tone={!score || isPassingScore(score) ? 'accent' : 'amber'}
+                  />
+                ) : (
+                  <Pill label={lab.tag} tone="neutral" />
+                )}
               </View>
             </Card>
           );

@@ -14,6 +14,9 @@ const LAB_TO_FILE: Record<string, string> = {
   cra: 'cra-lab',
   triton: 'triton-lab',
   s7comm: 's7comm-lab',
+  ransomware: 'ransomware-lab',
+  iec104: 'iec104-lab',
+  vulns: 'vulns-lab',
 };
 
 describe('LABS — registre des ateliers', () => {

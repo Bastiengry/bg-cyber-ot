@@ -3,6 +3,13 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+/**
+ * Conteneur racine d'un écran : fond sombre, marges de sécurité (encoche) et,
+ * par défaut, défilement vertical.
+ *
+ * @param scroll - `false` pour un contenu qui gère lui-même son défilement.
+ * @param indicator - affiche la barre de défilement verticale.
+ */
 export function Screen({ children, scroll = true, indicator = false }: {
   children: React.ReactNode;
   scroll?: boolean;
@@ -24,25 +31,40 @@ export function Screen({ children, scroll = true, indicator = false }: {
   );
 }
 
+/**
+ * Titre principal d'un écran, avec sous-titre facultatif.
+ * Exposé comme en-tête aux lecteurs d'écran.
+ */
 export function Title({ children, subtitle }: { children: string; subtitle?: string }) {
   return (
     <View style={{ marginBottom: Spacing.lg }}>
-      <Text style={styles.title}>{children}</Text>
+      <Text style={styles.title} accessibilityRole="header">
+        {children}
+      </Text>
       {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
     </View>
   );
 }
 
-export function Card({ children, style, onPress, bordered = true }: {
+/**
+ * Carte de contenu. Avec `onPress`, la carte devient un bouton accessible
+ * (rôle `button`, libellé facultatif via `accessibilityLabel`).
+ *
+ * @param bordered - dessine la bordure de la carte (vrai par défaut).
+ */
+export function Card({ children, style, onPress, bordered = true, accessibilityLabel }: {
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
   bordered?: boolean;
+  accessibilityLabel?: string;
 }) {
   if (onPress) {
     return (
       <Pressable
         onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
         style={({ pressed }) => [styles.card, bordered && styles.cardBorder, style, pressed && { opacity: 0.7 }]}
       >
         {children}
@@ -52,6 +74,7 @@ export function Card({ children, style, onPress, bordered = true }: {
   return <View style={[styles.card, bordered && styles.cardBorder, style]}>{children}</View>;
 }
 
+/** Étiquette compacte (niveau, statut, score) déclinée en plusieurs tons. */
 export function Pill({ label, tone = 'neutral' }: { label: string; tone?: 'neutral' | 'accent' | 'amber' | 'red' | 'blue' }) {
   const bg = {
     neutral: Colors.cardAlt,
@@ -68,15 +91,35 @@ export function Pill({ label, tone = 'neutral' }: { label: string; tone?: 'neutr
   );
 }
 
+/**
+ * Barre de progression horizontale.
+ *
+ * @param pct - pourcentage affiché ; borné à [0, 100], une valeur non finie
+ *   (NaN, Infinity) est traitée comme 0.
+ */
 export function ProgressBar({ pct, tone = 'accent' }: { pct: number; tone?: 'accent' | 'amber' | 'blue' }) {
   const color = { accent: Colors.accent, amber: Colors.amber, blue: Colors.blue }[tone];
+  const value = clampPct(pct);
   return (
-    <View style={styles.track}>
-      <View style={[styles.fill, { width: `${Math.min(100, Math.max(0, pct))}%`, backgroundColor: color }]} />
+    <View
+      style={styles.track}
+      accessibilityRole="progressbar"
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(value) }}
+    >
+      <View style={[styles.fill, { width: `${value}%`, backgroundColor: color }]} />
     </View>
   );
 }
 
+/** Borne un pourcentage dans [0, 100] ; toute valeur non finie vaut 0. */
+export function clampPct(pct: number): number {
+  return Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : 0;
+}
+
+/**
+ * Bouton d'action principal. Désactivé, il est grisé, n'appelle plus
+ * `onPress` et l'annonce aux lecteurs d'écran.
+ */
 export function PrimaryButton({ label, onPress, tone = 'accent', disabled, style }: {
   label: string;
   onPress: () => void;
@@ -89,6 +132,8 @@ export function PrimaryButton({ label, onPress, tone = 'accent', disabled, style
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: Boolean(disabled) }}
       style={({ pressed }) => [
         styles.button,
         { backgroundColor: bg },

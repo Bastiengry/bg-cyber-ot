@@ -9,16 +9,23 @@ import { isPassed } from '@/lib/labs';
 
 export { PASS_RATIO } from '@/lib/labs';
 
+/** Clé AsyncStorage de la progression (changer de version = repartir de zéro). */
 export const STORAGE_KEY = 'bg-cyber-ot-progress-v1';
 
+/** Score d'un quiz ou d'un atelier noté. */
 export type QuizScore = { correct: number; total: number };
 
+/**
+ * Progression persistée. `quizScores` contient le meilleur score par module
+ * et, sous la clé {@link labScoreKey}, celui des ateliers notés.
+ */
 export type ProgressState = {
   lessonsDone: string[];
   quizScores: Record<string, QuizScore>;
   labsDone: string[];
 };
 
+/** Compteurs dérivés de l'état, affichés sur le tableau de bord. */
 export type ProgressTotals = {
   lessonsTotal: number;
   lessonsDone: number;
@@ -34,8 +41,10 @@ export type ProgressTotals = {
   overallPct: number;
 };
 
+/** État initial (référence partagée : sert aussi à détecter « rien fait »). */
 export const EMPTY_PROGRESS: ProgressState = { lessonsDone: [], quizScores: {}, labsDone: [] };
 
+/** API exposée par {@link useProgress}. */
 export type ProgressApi = {
   state: ProgressState;
   ready: boolean;
@@ -50,6 +59,7 @@ export type ProgressApi = {
 
 const ProgressContext = createContext<ProgressApi | null>(null);
 
+/** Nombre d'ateliers du registre. */
 export const LABS_TOTAL = LABS.length;
 
 const LESSON_IDS = new Set(COURSE_MODULES.flatMap((m) => m.lessons.map((l) => l.id)));
@@ -61,10 +71,12 @@ export function labScoreKey(labId: string): string {
   return `lab-${labId}`;
 }
 
+/** Proportion de bonnes réponses dans [0, 1] ; 0 si `total` vaut 0. */
 export function scoreRatio(score: QuizScore): number {
   return score.total > 0 ? score.correct / score.total : 0;
 }
 
+/** Vrai si le score existe et atteint le seuil de réussite (PASS_RATIO). */
 export function isPassingScore(score: QuizScore | undefined): boolean {
   return score ? isPassed(score.correct, score.total) : false;
 }
@@ -80,6 +92,7 @@ export function isBetterScore(previous: QuizScore | undefined, next: QuizScore):
   return cur > prev || (cur === prev && next.total > previous.total);
 }
 
+/** Garde de type : score fini, positif, avec `correct <= total`. */
 function isScore(v: unknown): v is QuizScore {
   if (typeof v !== 'object' || v === null) return false;
   const { correct, total } = v as Record<string, unknown>;
@@ -94,6 +107,7 @@ function isScore(v: unknown): v is QuizScore {
   );
 }
 
+/** Liste de chaînes dédoublonnée ; tout autre élément est ignoré. */
 function stringList(v: unknown): string[] {
   return Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === 'string'))] : [];
 }
@@ -160,10 +174,16 @@ export function computeTotals(state: ProgressState): ProgressTotals {
   };
 }
 
+/** Écrit l'état dans le stockage ; un échec d'écriture est ignoré. */
 function persist(state: ProgressState): void {
   AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => undefined);
 }
 
+/**
+ * Fournit la progression à l'application : relit l'état stocké au montage,
+ * fusionne ce qui a été fait pendant la lecture, puis persiste chaque
+ * changement.
+ */
 export function ProgressProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<ProgressState>(EMPTY_PROGRESS);
   const [ready, setReady] = useState(false);
@@ -245,11 +265,18 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
   return <ProgressContext.Provider value={api}>{children}</ProgressContext.Provider>;
 }
 
+/**
+ * Accès à la progression depuis un composant.
+ *
+ * @throws Error si appelé hors d'un {@link ProgressProvider}.
+ */
 export function useProgress(): ProgressApi {
   const ctx = useContext(ProgressContext);
   if (!ctx) throw new Error('useProgress must be used within ProgressProvider');
   return ctx;
 }
 
+/** Nombre de journaux de l'atelier de triage. */
 export const TRIAGE_TOTAL = TRIAGE_LOGS.length;
+/** Nombre d'actifs de l'atelier de zonage. */
 export const ZONAGE_TOTAL = ZONAGE_ITEMS.length;

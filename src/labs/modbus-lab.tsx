@@ -28,6 +28,11 @@ const OBJECTIVES = [
   'Restaurer la température nominale (71 °C) puis bloquer la station inconnue',
 ];
 
+/**
+ * Atelier « Console Modbus sous attaque » : console maître Modbus/TCP simulée
+ * (FC1, FC3, FC5, FC6). Quatre objectifs : inventaire, baseline, détection
+ * d'une écriture non autorisée, puis restauration et blocage.
+ */
 export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) {
   const [started, setStarted] = useState(false);
   const [registers, setRegisters] = useState(REGISTERS.map((r) => r.normal));
@@ -221,7 +226,12 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
         <Text style={styles.sectionTitle}>Console maître Modbus</Text>
         <View style={styles.fcRow}>
           {(['FC1', 'FC3', 'FC5', 'FC6'] as const).map((f) => (
-            <Pressable key={f} onPress={() => setFc(f)} style={[styles.fcButton, fc === f && styles.fcActive]}>
+            <Pressable
+              key={f}
+              onPress={() => setFc(f)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: fc === f }}
+              style={[styles.fcButton, fc === f && styles.fcActive]}>
               <Text style={[styles.fcText, fc === f && styles.fcTextActive]}>{f}</Text>
             </Pressable>
           ))}
@@ -234,6 +244,8 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
                 style={styles.input}
                 keyboardType="number-pad"
                 value={addrText}
+                accessibilityLabel={fc === 'FC5' ? 'Numéro de bobine' : 'Numéro de registre'}
+                maxLength={1}
                 onChangeText={(t) => setAddrText(t.replace(/[^0-9]/g, ''))}
                 placeholder={fc === 'FC5' ? '0' : '1'}
                 placeholderTextColor={Colors.muted}
@@ -245,6 +257,8 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
                 style={styles.input}
                 keyboardType="number-pad"
                 value={valueText}
+                accessibilityLabel={fc === 'FC5' ? 'État de la bobine' : 'Valeur à écrire'}
+                maxLength={fc === 'FC5' ? 1 : 5}
                 onChangeText={(t) => setValueText(t.replace(/[^0-9]/g, ''))}
                 placeholder={fc === 'FC5' ? '1' : '71'}
                 placeholderTextColor={Colors.muted}

@@ -12,15 +12,17 @@ Oldsmar).
 
 ## Contenu
 
-- **16 modules de cours** (51 leçons) en français : fondamentaux IT/OT, protocoles industriels
+- **19 modules de cours** (60 leçons) en français : fondamentaux IT/OT, protocoles industriels
   (Modbus, DNP3, S7comm, OPC UA), attaques marquantes, architecture sécurisée, durcissement,
   détection et réponse, référentiels (IEC 62443, NIS2, ATT&CK for ICS), plus des modules
   approfondis **Modbus/TCP**, **sécurité OPC UA**, **mise en œuvre IEC 62443**, **S7comm et
   PROFINET**, **DNP3 et IEC 60870-5-104**, **BACnet et MQTT (GTB/IIoT)**, **sécurité matérielle
   des automates et IHM**, **télémaintenance et accès distants**, et le
-  **Cyber Resilience Act (CRA)** appliqué à l'OT.
-- **Quiz de validation** (82 questions, corrigé commenté, objectif 80 %).
-- **11 ateliers pratiques** :
+  **Cyber Resilience Act (CRA)** appliqué à l'OT, l'**analyse de risque** (CyberPHA, IEC 62443-3-2,
+  EBIOS RM), la **gestion des vulnérabilités** (avis ICS, KEV, EPSS, SSVC, patch management) et les
+  **menaces récentes** (Industroyer2, Pipedream, CyberAv3ngers, FrostyGoop, Volt Typhoon).
+- **Quiz de validation** (97 questions aux options mélangées, corrigé commenté, objectif 80 %).
+- **14 ateliers pratiques** :
   - **Console Modbus sous attaque** : simulation d'un PLC en Modbus/TCP — inventaire, baseline,
     détection d'une écriture FC6 non autorisée, réponse (restauration de la valeur altérée + blocage de l'intrus).
   - **Pivot IT → OT (attaque + défense)** : rejouez la façon dont un poste bureautique compromis
@@ -56,6 +58,14 @@ d'authentification, injection de commandes, dégivrage forcé sans limite — pu
     lisez ses DB sans identifiants, rejouez un arrêt CPU non authentifié — puis fermez les portes :
     niveaux de protection TIA Portal, intégrité de connexion, PUT/GET restreints, clé RUN/PROGRAM
     et ACL Cisco réservant le port 102 à l'ingénierie.
+  - **Rançongiciel : l'IT tombe, l'usine tient-elle ? (gestion de crise)** : isolez le conduit IT/OT,
+    qualifiez l'impact sur le procédé, décidez de la production (leçons Colonial Pipeline et Norsk Hydro),
+    restaurez depuis des sauvegardes hors ligne et notifiez (NIS2 : 24 h / 72 h / 1 mois).
+  - **Industroyer2 : IEC 104 contre une sous-station (attaque + défense)** : découverte du port 2404,
+    télécommandes sans authentification, rejeu de l'attaque d'avril 2022 (CaddyWiper), détection par
+    IDS OT puis durcissement IEC 62351, liste blanche des maîtres et reprise manuelle.
+  - **Priorisation de vulnérabilités (noté)** : 8 vulnérabilités dans leur contexte d'usine — corriger
+    en urgence, appliquer une mesure compensatoire ou planifier (exposition, KEV, impact procédé).
 - **Progression persistée** localement (AsyncStorage) : leçons lues, meilleurs scores, ateliers
   terminés.
 - **Export du cours** : téléchargez le cours complet (ou un seul module) en PDF ou en document
@@ -102,15 +112,17 @@ npm test           # tests unitaires (jest-expo)
 
 ## Tests
 
-L'application embarque une suite de tests unitaires (jest + jest-expo, 75 tests dans 9 suites) :
+L'application embarque une suite de tests unitaires et d'intégration (jest + jest-expo, 197 tests dans 16 suites) :
 
 - **Intégrité des données** — modules de cours, questions de quiz, registre des ateliers et jeux de données (ids uniques, niveaux/réponses valides, chaque module couvert).
 - **Export** — génération HTML/PDF/Word : sommaire, ancres, sauts de page, export par module, mocks de partage.
 - **Progression** — ProgressProvider sur un AsyncStorage mocké : leçons, meilleurs scores quiz, ateliers, totaux, récupération après stockage corrompu.
 - **Kit UI** — Title, Pill, ProgressBar, PrimaryButton, Card, Screen.
-- **Ateliers** — moteur ChoiceLab (mélange des choix, réponses erronées, terminal de commandes, animation USB) et parcours complets des ateliers Pivot IT→OT, Danfoss, Stuxnet, Modbus, Triage et Zonage.
+- **Ateliers** — moteur ChoiceLab (mélange des choix, réponses erronées, terminal de commandes, animation USB) et parcours complets de tous les ateliers ; cohérence objectifs/étapes de chaque scénario.
+- **Non-régression** — double appui (quiz, ateliers), fin d'atelier prématurée, styles du quiz, nom de fichier d'export, carte de reprise du tableau de bord.
+- **Intégration** (`__tests__/integration/`) — parcours complets sur les vrais écrans et le vrai ProgressProvider : leçons → quiz → tableau de bord après redémarrage, atelier noté persistant, stockage corrompu ou obsolète, export PDF/Word.
 
-Lancer avec `npm test` (ajouter `-- --coverage` pour un rapport de couverture, ~90 % de lignes).
+Lancer avec `npm test` (ajouter `-- --coverage` pour un rapport de couverture, ~99 % de lignes).
 
 ## Stack
 

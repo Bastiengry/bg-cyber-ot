@@ -40,12 +40,12 @@ describe('Registre des composants d’ateliers', () => {
     expect(Object.keys(LAB_COMPONENTS).sort()).toEqual(LABS.map((l) => l.id).sort());
   });
 
-  it('seuls triage et zonage sont notés', () => {
+  it('seuls triage, zonage et vulns sont notés', () => {
     const scored = Object.entries(LAB_COMPONENTS)
       .filter(([, e]) => e.kind === 'scored')
       .map(([id]) => id)
       .sort();
-    expect(scored).toEqual(['triage', 'zonage']);
+    expect(scored).toEqual(['triage', 'vulns', 'zonage']);
   });
 
   it('getLabEntry refuse les identifiants inconnus, vides ou hérités d’Object', () => {
@@ -233,7 +233,7 @@ describe('Relance des ateliers notés', () => {
         return l?.startsWith('Purdue') || l?.startsWith('DMZ') ? l !== item.zone : false;
       })!;
       await press(wrong);
-      await press(pressablesOf(tree).find((p) => buttonLabel(p) === 'Actif suivant')!);
+      await press(pressablesOf(tree).find((p) => ['Actif suivant', 'Voir mon résultat'].includes(buttonLabel(p) ?? ''))!);
     }
     expect(onComplete).toHaveBeenCalledWith({ correct: 0, total: ZONAGE_ITEMS.length });
     expect(text(tree)).toContain('Objectif 80%');

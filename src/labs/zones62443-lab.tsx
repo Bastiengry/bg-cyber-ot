@@ -185,6 +185,7 @@ const PHASES: LabPhase[] = [
   },
 ];
 
+/** Atelier scénarisé « Atelier IEC 62443 » (moteur ChoiceLab). */
 export default function Zones62443Lab({ onCompleted }: { onCompleted: () => void }) {
   return (
     <ChoiceLab

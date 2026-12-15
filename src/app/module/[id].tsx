@@ -1,12 +1,23 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Card, Pill, PrimaryButton, Screen } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { COURSE_MODULES } from '@/data/courses';
 import { exportCourseDoc, exportCoursePdf } from '@/lib/export';
-import { useProgress } from '@/lib/progress';
+import { isPassingScore, useProgress } from '@/lib/progress';
 
+/** Ton de la pastille de niveau d'un module. */
+const LEVEL_TONE = {
+  'Débutant': 'accent',
+  'Intermédiaire': 'blue',
+  'Avancé': 'amber',
+} as const;
+
+/**
+ * Écran d'un module de cours (`/module/[id]`) : leçons à valider une par une,
+ * export PDF/Word du module et accès au quiz.
+ */
 export default function ModuleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const mod = COURSE_MODULES.find((m) => m.id === id);
@@ -30,6 +41,7 @@ export default function ModuleScreen() {
   if (!mod) {
     return (
       <Screen>
+        <Stack.Screen options={{ title: 'Module introuvable' }} />
         <Card>
           <Text style={styles.lessonTitle}>Module introuvable</Text>
         </Card>
@@ -38,16 +50,19 @@ export default function ModuleScreen() {
   }
 
   const allLessonsDone = mod.lessons.every((l) => isLessonDone(l.id));
+  const doneCount = mod.lessons.filter((l) => isLessonDone(l.id)).length;
   const quiz = state.quizScores[mod.id];
+  const quizPassed = isPassingScore(quiz);
 
   return (
     <Screen>
+      <Stack.Screen options={{ title: mod.title }} />
       <Text style={styles.emoji}>{mod.emoji}</Text>
       <Text style={styles.moduleTitle}>{mod.title}</Text>
       <Text style={styles.moduleSub}>{mod.subtitle}</Text>
       <View style={styles.pillRow}>
-        <Pill label={mod.level} tone={mod.level === 'Débutant' ? 'accent' : mod.level === 'Intermédiaire' ? 'blue' : 'amber'} />
-        <Pill label={`${mod.lessons.length} leçons`} />
+        <Pill label={mod.level} tone={LEVEL_TONE[mod.level]} />
+        <Pill label={`${doneCount}/${mod.lessons.length} leçons lues`} tone={allLessonsDone ? 'accent' : 'neutral'} />
       </View>
 
       <Card style={{ marginBottom: Spacing.lg }}>
@@ -91,7 +106,9 @@ export default function ModuleScreen() {
 
       <Card style={{ alignItems: 'center' }}>
         <Text style={styles.ctaTitle}>
-          {quiz ? `Meilleur score : ${quiz.correct}/${quiz.total}` : allLessonsDone ? 'Toutes les leçons sont lues' : 'Terminez les leçons, puis validez vos acquis'}
+          {quiz
+            ? `Meilleur score : ${quiz.correct}/${quiz.total}${quizPassed ? ' · validé ✅' : ' · objectif 80 %'}`
+            : allLessonsDone ? 'Toutes les leçons sont lues' : 'Terminez les leçons, puis validez vos acquis'}
         </Text>
         <PrimaryButton
           label={isQuizDone(mod.id) ? 'Refaire le quiz' : 'Passer le quiz'}

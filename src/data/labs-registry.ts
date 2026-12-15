@@ -1,3 +1,4 @@
+/** Fiche d'un atelier telle qu'affichée dans les listes. */
 export type LabMeta = {
   id: string;
   emoji: string;
@@ -6,6 +7,10 @@ export type LabMeta = {
   tag: string;
 };
 
+/**
+ * Registre des ateliers, dans l'ordre d'affichage. Chaque `id` doit avoir un
+ * composant dans `LAB_COMPONENTS` (src/labs/index.ts).
+ */
 export const LABS: readonly LabMeta[] = [
   {
     id: 'modbus',
@@ -83,5 +88,26 @@ export const LABS: readonly LabMeta[] = [
     title: 'S7comm : STOP sans mot de passe',
     subtitle: 'Cartographier un S7-1500, arrêt CPU non authentifié, protections Siemens + ACL',
     tag: 'Protocoles',
+  },
+  {
+    id: 'ransomware',
+    emoji: '🔒',
+    title: 'Rançongiciel : l’IT tombe, l’usine tient-elle ?',
+    subtitle: 'Isoler, qualifier l’impact OT, décider de la production, restaurer, notifier',
+    tag: 'Gestion de crise',
+  },
+  {
+    id: 'iec104',
+    emoji: '⚡',
+    title: 'Industroyer2 : IEC 104 contre une sous-station',
+    subtitle: 'Télécommande sans authentification, rejeu de l’attaque d’avril 2022, détection et défense',
+    tag: 'Protocoles',
+  },
+  {
+    id: 'vulns',
+    emoji: '🩹',
+    title: 'Priorisation de vulnérabilités',
+    subtitle: '8 vulnérabilités, un contexte d’usine : corriger, compenser ou planifier ?',
+    tag: 'Gestion des risques',
   },
 ] as const;

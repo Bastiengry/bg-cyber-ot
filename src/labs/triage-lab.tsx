@@ -1,23 +1,35 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card, PrimaryButton, ProgressBar } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { TRIAGE_LOGS } from '@/data/labs-data';
 import { isPassed, type LabResult } from '@/lib/labs';
 
+/**
+ * Atelier noté « Triage de journaux » : classer chaque journal en normal ou
+ * suspect, puis valider pour obtenir la correction détaillée. `onComplete`
+ * reçoit le score une fois par validation.
+ */
 export default function TriageLab({ onComplete }: { onComplete: (result: LabResult) => void }) {
   const [answers, setAnswers] = useState<Record<string, Verdict | undefined>>({});
   const [submitted, setSubmitted] = useState(false);
+  // Garde contre un double appui sur « Valider » (score envoyé deux fois).
+  const submittedRef = useRef(false);
 
   const answeredCount = Object.values(answers).filter(Boolean).length;
   const score = TRIAGE_LOGS.filter((l) => answers[l.id] === (l.suspicious ? 'suspect' : 'normal')).length;
 
+  const remaining = TRIAGE_LOGS.length - answeredCount;
+
   function submit() {
+    if (submittedRef.current || remaining > 0) return;
+    submittedRef.current = true;
     setSubmitted(true);
     onComplete({ correct: score, total: TRIAGE_LOGS.length });
   }
 
   function tryAgain() {
+    submittedRef.current = false;
     setAnswers({});
     setSubmitted(false);
   }
@@ -77,6 +89,8 @@ export default function TriageLab({ onComplete }: { onComplete: (result: LabResu
                 <Pressable
                   key={v}
                   onPress={() => setAnswers((prev) => ({ ...prev, [l.id]: v }))}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: active }}
                   style={[
                     styles.choice,
                     { borderColor: active ? tone : Colors.border, backgroundColor: active ? `${tone}22` : Colors.cardAlt },
@@ -89,10 +103,15 @@ export default function TriageLab({ onComplete }: { onComplete: (result: LabResu
           </View>
         </Card>
       ))}
+      {remaining > 0 && (
+        <Text style={styles.hint}>
+          {remaining === 1 ? 'Encore 1 journal à classer' : `Encore ${remaining} journaux à classer`} avant de valider.
+        </Text>
+      )}
       <PrimaryButton
         label={`Valider le triage (${answeredCount}/${TRIAGE_LOGS.length})`}
         onPress={submit}
-        disabled={answeredCount < TRIAGE_LOGS.length}
+        disabled={remaining > 0}
         style={{ marginBottom: Spacing.xl }}
       />
     </View>

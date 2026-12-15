@@ -1,36 +1,51 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card, PrimaryButton, ProgressBar } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { ZONAGE_ITEMS, ZONAGE_ZONES } from '@/data/labs-data';
 import { isPassed, type LabResult } from '@/lib/labs';
 
+/**
+ * Atelier noté « Zonage Purdue » : ranger chaque actif dans sa zone, avec
+ * correction immédiate. `onComplete` reçoit le score une fois par passage.
+ */
 export default function ZonageLab({ onComplete }: { onComplete: (result: LabResult) => void }) {
   const [index, setIndex] = useState(0);
   const [choice, setChoice] = useState<string | null>(null);
   const [correct, setCorrect] = useState(0);
   const [finished, setFinished] = useState(false);
+  // Gardes synchrones contre le double appui (l'état de la closure est périmé
+  // jusqu'au rendu suivant) : réponse comptée deux fois, score envoyé deux fois.
+  const answeredRef = useRef(false);
+  const reportedRef = useRef(false);
 
   const item = ZONAGE_ITEMS[index];
   const isCorrect = choice === item.zone;
 
   function choose(zone: string) {
-    if (choice) return;
+    if (choice || answeredRef.current) return;
+    answeredRef.current = true;
     setChoice(zone);
     if (zone === item.zone) setCorrect((c) => c + 1);
   }
 
   function next() {
+    if (!answeredRef.current) return;
     if (index + 1 < ZONAGE_ITEMS.length) {
+      answeredRef.current = false;
       setIndex(index + 1);
       setChoice(null);
       return;
     }
+    if (reportedRef.current) return;
+    reportedRef.current = true;
     setFinished(true);
     onComplete({ correct, total: ZONAGE_ITEMS.length });
   }
 
   function restart() {
+    answeredRef.current = false;
+    reportedRef.current = false;
     setIndex(0);
     setChoice(null);
     setCorrect(0);
@@ -81,7 +96,14 @@ export default function ZonageLab({ onComplete }: { onComplete: (result: LabResu
               }
             }
             return (
-              <Pressable key={z} onPress={() => choose(z)} style={[styles.zoneButton, { borderColor, backgroundColor: bg }]}>
+              <Pressable
+                key={z}
+                onPress={() => choose(z)}
+                disabled={Boolean(choice)}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: Boolean(choice), selected: z === choice }}
+                style={[styles.zoneButton, { borderColor, backgroundColor: bg }]}
+              >
                 <Text style={[styles.zoneText, { color: fg }]}>{z}</Text>
               </Pressable>
             );
@@ -92,13 +114,14 @@ export default function ZonageLab({ onComplete }: { onComplete: (result: LabResu
       {choice && (
         <Card style={{ borderColor: isCorrect ? Colors.accent : Colors.red }}>
           <Text style={{ color: isCorrect ? Colors.accent : Colors.red, fontWeight: '800', marginBottom: 6 }}>
-            {isCorrect ? 'Correct' : `Réponse : ${item.zone}`}
+            {isCorrect ? '✔ Correct' : `✘ Réponse : ${item.zone}`}
           </Text>
           <Text style={styles.whyText}>{item.why}</Text>
         </Card>
       )}
 
-      <PrimaryButton label={choice ? 'Actif suivant' : 'Choisissez une zone'} onPress={next} disabled={!choice} style={{ marginBottom: Spacing.xl }} />
+      <PrimaryButton
+        label={!choice ? 'Choisissez une zone' : index + 1 < ZONAGE_ITEMS.length ? 'Actif suivant' : 'Voir mon résultat'} onPress={next} disabled={!choice} style={{ marginBottom: Spacing.xl }} />
     </View>
   );
 }

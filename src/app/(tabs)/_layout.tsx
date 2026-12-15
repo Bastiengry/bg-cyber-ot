@@ -8,6 +8,7 @@ const ICONS: Record<string, string> = {
   ateliers: '🧪',
 };
 
+/** Icône (emoji) d'un onglet, atténuée quand l'onglet est inactif. */
 function TabIcon({ name, focused }: { name: string; focused: boolean }) {
   return (
     <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.45 }}>
@@ -16,6 +17,7 @@ function TabIcon({ name, focused }: { name: string; focused: boolean }) {
   );
 }
 
+/** Navigateur à onglets : Accueil, Cours, Ateliers. */
 export default function TabsLayout() {
   return (
     <Tabs
