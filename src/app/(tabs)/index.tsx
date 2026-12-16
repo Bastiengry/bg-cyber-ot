@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Text, View, StyleSheet } from 'react-native';
 import { Colors, Spacing } from '@/constants/theme';
-import { Card, Pill, ProgressBar, Screen, Title } from '@/components/ui';
+import { Card, Pill, PrimaryButton, ProgressBar, Screen, Title } from '@/components/ui';
 import { COURSE_MODULES } from '@/data/courses';
 import { LABS } from '@/data/labs-registry';
 import { isPassingScore, useProgress } from '@/lib/progress';
@@ -38,6 +38,8 @@ export default function Home() {
         </View>
       </Card>
 
+      <PrimaryButton label="📚 Tous les cours" onPress={() => router.push('/cours')} />
+
       {unreadModule ? (
         <Card onPress={() => router.push({ pathname: '/module/[id]', params: { id: unreadModule.id } })}>
           <View style={styles.row}>
@@ -68,6 +70,29 @@ export default function Home() {
           <Text style={styles.cardSub}>Toutes les leçons sont lues et tous les quiz validés.</Text>
         </Card>
       )}
+
+      <Text style={styles.section}>Tous les cours</Text>
+      {COURSE_MODULES.map((mod) => {
+        const doneCount = mod.lessons.filter((l) => isLessonDone(l.id)).length;
+        const quizPassed = isPassingScore(state.quizScores[mod.id]);
+        return (
+          <Card
+            key={mod.id}
+            onPress={() => router.push({ pathname: '/module/[id]', params: { id: mod.id } })}
+          >
+            <View style={styles.row}>
+              <Text style={styles.emoji}>{mod.emoji}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.cardTitle}>{mod.title}</Text>
+                <Text style={styles.cardSub}>
+                  {doneCount}/{mod.lessons.length} leçons · {quizPassed ? 'quiz ✅ validé' : 'quiz à faire'}
+                </Text>
+              </View>
+              <Text style={styles.chevron}>→</Text>
+            </View>
+          </Card>
+        );
+      })}
 
       <Text style={styles.section}>Ateliers du moment</Text>
       {LABS.map((lab) => {

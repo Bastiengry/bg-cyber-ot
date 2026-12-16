@@ -274,6 +274,32 @@ describe('Onglets', () => {
     expect(mockedPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: COURSE_MODULES[1].id } });
   });
 
+  it('Accueil : liste tous les cours avec leur progression', async () => {
+    const tree = await renderScreen(h(Home));
+    const text = screenText(tree);
+    COURSE_MODULES.forEach((m) => expect(text).toContain(m.title));
+    expect(text).toContain('Tous les cours');
+    // Le premier module n'a aucune leçon lue ni quiz validé.
+    const first = COURSE_MODULES[0];
+    expect(text).toContain(`0/${first.lessons.length} leçons · quiz à faire`);
+  });
+
+  it('Accueil : le bouton « Tous les cours » ouvre l’onglet Cours', async () => {
+    const tree = await renderScreen(h(Home));
+    await press(pressableWithText(tree, 'Tous les cours'));
+    expect(mockedPush).toHaveBeenCalledWith('/cours');
+  });
+
+  it('Accueil : la progression des cours se met à jour dans la liste', async () => {
+    const tree = await renderScreen(h(Home));
+    const first = COURSE_MODULES[0];
+    await act(async () => {
+      first.lessons.forEach((l) => progress!.markLessonDone(l.id));
+      progress!.saveQuizScore(first.id, { correct: 5, total: 5 });
+    });
+    expect(screenText(tree)).toContain(`${first.lessons.length}/${first.lessons.length} leçons · quiz ✅ validé`);
+  });
+
   it('Accueil : ouvrir un atelier', async () => {
     const tree = await renderScreen(h(Home));
     await press(pressableWithText(tree, LABS[0].title));
