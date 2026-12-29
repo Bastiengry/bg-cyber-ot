@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { LayerDiagram } from '@/components/layer-diagram';
 import { Card, Pill, PrimaryButton, Screen } from '@/components/ui';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { COURSE_MODULES } from '@/data/courses';
@@ -83,6 +84,7 @@ export default function ModuleScreen() {
                 LEÇON {i + 1} {done ? '· vue' : `· ${lesson.duration}`}
               </Text>
               <Text style={styles.lessonTitle}>{lesson.title}</Text>
+              {lesson.diagram && <LayerDiagram diagram={lesson.diagram} />}
               {lesson.body.map((p, j) => (
                 <Text key={j} style={styles.paragraph}>
                   {p}

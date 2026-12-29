@@ -19,6 +19,8 @@ const LAB_TO_FILE: Record<string, string> = {
   vulns: 'vulns-lab',
   kepserver: 'kepserver-lab',
   trames: 'trames-lab',
+  dmz: 'dmz-lab',
+  'opcua-dmz': 'opcua-dmz-lab',
   telemaintenance: 'telemaintenance-lab',
   risque: 'risque-lab',
   batiment: 'batiment-lab',

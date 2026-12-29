@@ -1,11 +1,20 @@
+import { DMZ_MODULE } from './courses-dmz';
 import { PROFESSIONAL_MODULES } from './courses-metier';
 import { TECHNICAL_MODULES } from './courses-technique';
+
+/** Schéma en couches : `links[i]` décrit le passage entre les couches i et i + 1. */
+export type LessonDiagram = {
+  caption: string;
+  layers: { title: string; detail: string; tone: 'accent' | 'amber' | 'blue' | 'red' }[];
+  links: string[];
+};
 
 /** Leçon : paragraphes à lire puis points clés « À retenir ». */
 export type Lesson = {
   id: string;
   title: string;
   duration: string;
+  diagram?: LessonDiagram;
   body: string[];
   keyPoints: string[];
 };
@@ -1132,11 +1141,11 @@ const CORE_MODULES: CourseModule[] = [
 const [FUNDAMENTALS, ...OTHER_CORE] = CORE_MODULES;
 const [NETWORKING, ...OTHER_TECHNICAL] = TECHNICAL_MODULES;
 
-/** Programme de formation, dans l'ordre pédagogique : les réseaux suivent les fondamentaux. */
+/** Programme de formation, dans l'ordre pédagogique : les réseaux suivent les fondamentaux, la DMZ suit l'architecture. */
 export const COURSE_MODULES: CourseModule[] = [
   FUNDAMENTALS,
   NETWORKING,
-  ...OTHER_CORE,
+  ...OTHER_CORE.flatMap((m) => (m.id === 'architecture-securisee' ? [m, DMZ_MODULE] : [m])),
   ...OTHER_TECHNICAL,
   ...PROFESSIONAL_MODULES,
 ];

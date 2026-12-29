@@ -1,4 +1,4 @@
-import { COURSE_MODULES } from '@/data/courses';
+import { COURSE_MODULES, type LessonDiagram } from '@/data/courses';
 import { saveDoc, savePdf } from '@/lib/save-document';
 
 /** Échappe un texte pour l'insérer dans du HTML, y compris en valeur d'attribut. */
@@ -29,10 +29,22 @@ const DOC_CSS = `
   .toc a { color: #1a2230; text-decoration: none; }
   .toc li { font-size: 14px; margin: 5px 0; }
   .toc .lvl { color: #8a97a5; font-size: 12px; }
+  .diagram { border: 1px solid #d7dee6; border-radius: 8px; padding: 12px; margin: 12px 0; text-align: center; }
+  .layer { border: 2px solid #5b6b7b; border-radius: 6px; padding: 8px; font-size: 13.5px; }
+  .diagram p { font-size: 12.5px; color: #5b6b7b; }
   .mod { page-break-before: always; }
   p { font-size: 14px; margin: 8px 0; }
   footer { margin-top: 48px; border-top: 1px solid #d7dee6; padding-top: 10px; color: #8a97a5; font-size: 11px; }
 `;
+
+/** Schéma en couches, en HTML simple pour rester lisible dans Word. */
+function diagramHtml({ layers, links, caption }: LessonDiagram): string {
+  const rows = layers.map(
+    (l, i) =>
+      `${i > 0 ? `<p>${esc(links[i - 1])}</p>` : ''}<div class="layer"><strong>${esc(l.title)}</strong><br />${esc(l.detail)}</div>`,
+  );
+  return `<div class="diagram">${rows.join('')}<p>${esc(caption)}</p></div>`;
+}
 
 /**
  * Résout les modules à exporter : le module demandé s'il existe, sinon tout
@@ -82,6 +94,7 @@ export function buildCourseHtml(moduleId?: string): string {
           (l, li) => `
         <div class="lesson">
           <h3>${mi + 1}.${li + 1} — ${esc(l.title)} <span class="duration">· ${esc(l.duration)}</span></h3>
+          ${l.diagram ? diagramHtml(l.diagram) : ''}
           ${l.body.map((p) => `<p>${esc(p)}</p>`).join('\n')}
           <div class="keys">
             <p class="keys-title">À retenir</p>

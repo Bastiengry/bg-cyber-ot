@@ -173,4 +173,18 @@ export const LABS: readonly LabMeta[] = [
     subtitle: '10 questions de recruteur : choisissez la réponse professionnelle',
     tag: 'Carrière',
   },
+  {
+    id: 'dmz',
+    emoji: '🚧',
+    title: 'Gardien de la DMZ',
+    subtitle: '8 demandes de flux : relayer, refuser, corriger ou couper ?',
+    tag: 'Architecture',
+  },
+  {
+    id: 'opcua-dmz',
+    emoji: '🧱',
+    title: 'Un serveur OPC UA en DMZ',
+    subtitle: 'Placer serveurs et pare-feux, choisir le sens des connexions, écrire les règles',
+    tag: 'Architecture',
+  },
 ] as const;

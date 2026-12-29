@@ -12,7 +12,7 @@ Oldsmar).
 
 ## Contenu
 
-- **32 modules de cours** (101 leçons) en français : fondamentaux IT/OT, protocoles industriels
+- **33 modules de cours** (107 leçons) en français : fondamentaux IT/OT, protocoles industriels
   (Modbus, DNP3, S7comm, OPC UA), attaques marquantes, architecture sécurisée, durcissement,
   détection et réponse, référentiels (IEC 62443, NIS2, ATT&CK for ICS), plus des modules
   approfondis **Modbus/TCP**, **sécurité OPC UA**, **mise en œuvre IEC 62443**, **S7comm et
@@ -21,14 +21,14 @@ Oldsmar).
   **Cyber Resilience Act (CRA)** appliqué à l'OT, l'**analyse de risque** (CyberPHA, IEC 62443-3-2,
   EBIOS RM), la **gestion des vulnérabilités** (avis ICS, KEV, EPSS, SSVC, patch management) et les
   **menaces récentes** (Industroyer2, Pipedream, CyberAv3ngers, FrostyGoop, Volt Typhoon).
-  Modules techniques : **réseaux et analyse de trames**, **programmation sûre des automates**,
+  Modules techniques : **DMZ industrielle en pratique**, **réseaux et analyse de trames**, **programmation sûre des automates**,
   **sûreté fonctionnelle**, **EtherNet/IP et CIP**, **IEC 61850**, **virtualisation, cloud et 5G**.
   Modules métier : **investigation numérique**, **ingénierie de détection**, **audit et test
   d'intrusion**, **menaces 2025-2026**, **cadre français** (loi Résilience, classes ANSSI),
   **conduite de projet**, **métiers, certifications et entretiens**.
 - **Glossaire** OT avec recherche (onglets Cours et Menu).
-- **Quiz de validation** (167 questions aux options mélangées, corrigé commenté, objectif 80 %).
-- **23 ateliers pratiques** :
+- **Quiz de validation** (174 questions aux options mélangées, corrigé commenté, objectif 80 %).
+- **25 ateliers pratiques** :
   - **Console Modbus sous attaque** : simulation d'un PLC en Modbus/TCP — inventaire, baseline,
     détection d'une écriture FC6 non autorisée, réponse (restauration de la valeur altérée + blocage de l'intrus).
   - **Pivot IT → OT (attaque + défense)** : rejouez la façon dont un poste bureautique compromis
@@ -81,6 +81,8 @@ d'authentification, injection de commandes, dégivrage forcé sans limite — pu
   - **Analyste SOC OT (noté)** : emplacement de sonde, règles, qualification d'alertes.
   - **Auditer une verrerie** : autorisation, observation, preuve sur maquette, restitution.
   - **Simulation d'entretien (noté)** : 10 questions de recruteur.
+  - **Gardien de la DMZ (noté)** : 8 demandes de flux à relayer, refuser ou corriger.
+  - **Un serveur OPC UA en DMZ** : placer serveurs et pare-feux, Reverse Connect, règles, certificats, tests.
 - **Progression persistée** localement (AsyncStorage) : leçons lues, meilleurs scores, ateliers
   terminés.
 - **Export du cours** : téléchargez le cours complet (ou un seul module) en PDF ou en document
@@ -135,7 +137,7 @@ npm test           # tests unitaires (jest-expo)
 
 ## Tests
 
-L'application embarque une suite de tests unitaires et d'intégration (jest + jest-expo, 304 tests dans 23 suites) :
+L'application embarque une suite de tests unitaires et d'intégration (jest + jest-expo, 316 tests dans 24 suites) :
 
 - **Intégrité des données** — modules de cours, questions de quiz, registre des ateliers et jeux de données (ids uniques, niveaux/réponses valides, chaque module couvert).
 - **Export** — génération HTML/PDF/Word : sommaire, ancres, sauts de page, export par module, mocks de partage.

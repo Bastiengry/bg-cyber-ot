@@ -22,6 +22,8 @@ import BatimentLab from '@/labs/batiment-lab';
 import ForensiqueLab from '@/labs/forensique-lab';
 import DetectionLab from '@/labs/detection-lab';
 import AuditLab from '@/labs/audit-lab';
+import DmzLab from '@/labs/dmz-lab';
+import OpcuaDmzLab from '@/labs/opcua-dmz-lab';
 import EntretienLab from '@/labs/entretien-lab';
 
 /** Atelier scénarisé : se termine sans score. */
@@ -54,6 +56,8 @@ export const LAB_COMPONENTS: Record<string, LabEntry> = {
   forensique: { kind: 'scenario', Component: ForensiqueLab },
   detection: { kind: 'scored', Component: DetectionLab },
   audit: { kind: 'scenario', Component: AuditLab },
+  dmz: { kind: 'scored', Component: DmzLab },
+  'opcua-dmz': { kind: 'scenario', Component: OpcuaDmzLab },
   entretien: { kind: 'scored', Component: EntretienLab },
 };
 
