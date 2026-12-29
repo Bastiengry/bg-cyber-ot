@@ -115,6 +115,16 @@ ou via le cloud (nécessite un compte Expo, quota mensuel limité sur l'offre gr
 npx eas-cli build -p android --profile preview
 ```
 
+### Construire l'application Windows
+
+```bash
+npm run windows
+# → desktop/release/BG-Cyber-OT-<version>.exe
+```
+
+Exécutable portable (Electron, 64 bits) : aucune installation, fonctionne hors ligne. Il n'est pas
+signé : Windows SmartScreen peut afficher un avertissement au premier lancement.
+
 ## Vérifications
 
 ```bash
@@ -125,7 +135,7 @@ npm test           # tests unitaires (jest-expo)
 
 ## Tests
 
-L'application embarque une suite de tests unitaires et d'intégration (jest + jest-expo, 301 tests dans 22 suites) :
+L'application embarque une suite de tests unitaires et d'intégration (jest + jest-expo, 304 tests dans 23 suites) :
 
 - **Intégrité des données** — modules de cours, questions de quiz, registre des ateliers et jeux de données (ids uniques, niveaux/réponses valides, chaque module couvert).
 - **Export** — génération HTML/PDF/Word : sommaire, ancres, sauts de page, export par module, mocks de partage.

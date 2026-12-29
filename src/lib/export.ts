@@ -1,7 +1,5 @@
-import * as FileSystem from 'expo-file-system';
-import * as Print from 'expo-print';
-import * as Sharing from 'expo-sharing';
 import { COURSE_MODULES } from '@/data/courses';
+import { saveDoc, savePdf } from '@/lib/save-document';
 
 /** Échappe un texte pour l'insérer dans du HTML, y compris en valeur d'attribut. */
 export function esc(s: string): string {
@@ -118,29 +116,12 @@ export function buildCourseHtml(moduleId?: string): string {
 </html>`;
 }
 
-/** Ouvre la feuille de partage système, ou échoue si elle est indisponible. */
-async function shareFile(uri: string, mimeType: string, failMessage: string): Promise<void> {
-  if (await Sharing.isAvailableAsync()) {
-    await Sharing.shareAsync(uri, { mimeType, dialogTitle: 'Exporter le cours' });
-  } else {
-    throw new Error(failMessage);
-  }
-}
-
-/** Génère le PDF d'un module (ou du cours complet) et le partage. */
+/** Génère le PDF d'un module (ou du cours complet), puis le partage ou l'enregistre. */
 export async function exportCoursePdf(moduleId?: string): Promise<void> {
-  const html = buildCourseHtml(moduleId);
-  const { uri } = await Print.printToFileAsync({ html });
-  await shareFile(uri, 'application/pdf', "Le partage n'est pas disponible sur cet appareil");
+  await savePdf(buildCourseHtml(moduleId), exportFileName(moduleId).replace(/\.doc$/, '.pdf'));
 }
 
-/**
- * Génère un fichier `.doc` (HTML lisible par Word) d'un module ou du cours
- * complet dans le cache de l'application, puis le partage.
- */
+/** Génère un fichier `.doc` (HTML lisible par Word) d'un module ou du cours complet. */
 export async function exportCourseDoc(moduleId?: string): Promise<void> {
-  const html = buildCourseHtml(moduleId);
-  const file = new FileSystem.File(FileSystem.Paths.cache, exportFileName(moduleId));
-  file.write(html);
-  await shareFile(file.uri, 'application/msword', "Le partage n'est pas disponible sur cet appareil");
+  await saveDoc(buildCourseHtml(moduleId), exportFileName(moduleId));
 }

@@ -111,6 +111,16 @@ or via the cloud (requires an Expo account, free tier has a monthly quota):
 npx eas-cli build -p android --profile preview
 ```
 
+### Build the Windows app
+
+```bash
+npm run windows
+# → desktop/release/BG-Cyber-OT-<version>.exe
+```
+
+Portable 64-bit Electron executable: no installation, works offline. It is not code-signed, so Windows
+SmartScreen may warn on first launch.
+
 ## Checks
 
 ```bash
@@ -121,7 +131,7 @@ npm test           # unit tests (jest-expo)
 
 ## Tests
 
-The app ships with a unit and integration test suite (jest + jest-expo, 301 tests across 22 suites):
+The app ships with a unit and integration test suite (jest + jest-expo, 304 tests across 23 suites):
 
 - **Data integrity** — course modules, quiz questions, lab registry and lab datasets (unique ids, valid levels/answers, every module covered).
 - **Export** — HTML/PDF/Word generation: table of contents, anchors, page breaks, per-module export, file sharing mocks.

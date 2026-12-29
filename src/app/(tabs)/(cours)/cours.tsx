@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Colors, Spacing } from '@/constants/theme';
 import { Card, Pill, ProgressBar, PrimaryButton, Screen, Title } from '@/components/ui';
 import { COURSE_MODULES } from '@/data/courses';
@@ -60,8 +60,9 @@ export default function Cours() {
           />
         </View>
         <Text style={styles.exportHint}>
-          Génère un document lisible/imprimable : le fichier s’ouvre dans la feuille de partage
-          du téléphone (enregistrer, e-mail, Drive…).
+          {Platform.OS === 'web'
+            ? 'Génère un document lisible et imprimable, à enregistrer sur cet ordinateur.'
+            : 'Génère un document lisible/imprimable : le fichier s’ouvre dans la feuille de partage du téléphone (enregistrer, e-mail, Drive…).'}
         </Text>
         {error && <Text style={styles.exportError}>{error}</Text>}
       </Card>
