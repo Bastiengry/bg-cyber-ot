@@ -4,11 +4,13 @@ import { act, type ReactTestInstance, type ReactTestRenderer } from 'react-test-
 import { LABS } from '@/data/labs-registry';
 import { LAB_COMPONENTS } from '@/labs';
 import AuditLab, { OBJECTIVES as AUDIT_OBJ, PHASES as AUDIT_PHASES } from '@/labs/audit-lab';
+import Auditeur62443Lab, { CASES as A62443_CASES } from '@/labs/auditeur62443-lab';
 import BatimentLab, { OBJECTIVES as BAT_OBJ, PHASES as BAT_PHASES } from '@/labs/batiment-lab';
 import type { LabCase } from '@/labs/case-lab';
 import type { LabPhase } from '@/labs/choice-lab';
 import DetectionLab, { CASES as DETECTION_CASES } from '@/labs/detection-lab';
 import DmzLab, { CASES as DMZ_CASES } from '@/labs/dmz-lab';
+import DomaineOtLab, { OBJECTIVES as DOMAINE_OBJ, PHASES as DOMAINE_PHASES } from '@/labs/domaine-ot-lab';
 import EntretienLab, { CASES as ENTRETIEN_CASES } from '@/labs/entretien-lab';
 import ForensiqueLab, { OBJECTIVES as FOR_OBJ, PHASES as FOR_PHASES } from '@/labs/forensique-lab';
 import KepserverLab, { CASES as KEP_CASES } from '@/labs/kepserver-lab';
@@ -41,6 +43,7 @@ const SCORED: Scored[] = [
   { id: 'trames', unit: 'Trame', Component: TramesLab, cases: TRAMES_CASES },
   { id: 'detection', unit: 'Situation', Component: DetectionLab, cases: DETECTION_CASES },
   { id: 'entretien', unit: 'Question', Component: EntretienLab, cases: ENTRETIEN_CASES },
+  { id: 'auditeur62443', unit: 'Constat', Component: Auditeur62443Lab, cases: A62443_CASES },
   { id: 'dmz', unit: 'Demande', Component: DmzLab, cases: DMZ_CASES },
   { id: 'kepserver', unit: 'Situation', Component: KepserverLab, cases: KEP_CASES },
 ];
@@ -51,6 +54,7 @@ const SCENARIOS: { id: string; Component: ComponentType<{ onCompleted: () => voi
   { id: 'batiment', Component: BatimentLab, objectives: BAT_OBJ, phases: BAT_PHASES },
   { id: 'forensique', Component: ForensiqueLab, objectives: FOR_OBJ, phases: FOR_PHASES },
   { id: 'opcua-dmz', Component: OpcuaDmzLab, objectives: UADMZ_OBJ, phases: UADMZ_PHASES },
+  { id: 'domaine-ot', Component: DomaineOtLab, objectives: DOMAINE_OBJ, phases: DOMAINE_PHASES },
   { id: 'audit', Component: AuditLab, objectives: AUDIT_OBJ, phases: AUDIT_PHASES },
 ];
 

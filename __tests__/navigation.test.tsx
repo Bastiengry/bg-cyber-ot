@@ -58,6 +58,7 @@ describe('Barre d’onglets', () => {
   it.each([
     [`/module/${mod.id}`, 'cours'],
     [`/quiz/${mod.id}`, 'cours'],
+    ['/examen/iec-62443', 'cours'],
     ['/lab/triage', 'ateliers'],
   ])('reste visible sur %s', async (url, active) => {
     await open(url);

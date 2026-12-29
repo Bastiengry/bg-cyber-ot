@@ -13,7 +13,7 @@ MITRE ATT&CK for ICS and real incidents (Stuxnet, Industroyer, TRITON, Oldsmar).
 
 ## Content
 
-- **33 course modules** (107 lessons, in French): IT/OT fundamentals, industrial protocols
+- **37 course modules** (123 lessons, in French): IT/OT fundamentals, industrial protocols
   (Modbus, DNP3, S7comm, OPC UA), landmark attacks, secure architecture, hardening,
   detection & response, standards (IEC 62443, NIS2, ATT&CK for ICS), plus deep dives on
   **Modbus/TCP**, **OPC UA security**, **IEC 62443** implementation, **S7comm & PROFINET**,
@@ -26,9 +26,13 @@ MITRE ATT&CK for ICS and real incidents (Stuxnet, Industroyer, TRITON, Oldsmar).
   **EtherNet/IP & CIP**, **IEC 61850**, **virtualisation, cloud & 5G**. Professional modules:
   **OT forensics**, **detection engineering**, **audit & pentest**, **2025-2026 threats**, **French
   framework** (Résilience act, ANSSI classes), **project delivery**, **careers, certifications & interviews**.
+  Certification modules: **security program & patching** (62443-2-1, 2-3), **3-3 requirements & ISASecure**,
+  **Windows & Linux hardening**, **field wireless & sensors**.
+- **2 timed mock exams** (IEC 62443 style: 40 questions, 60 min; GICSP style: 82 questions, 3 h) with
+  per-topic scores and explanations. Original questions.
 - **OT glossary** with search (Courses and Menu tabs).
-- **Validation quizzes** (174 questions with shuffled options, explained answers, target score 80%).
-- **25 hands-on labs**:
+- **Validation quizzes** (206 questions with shuffled options, explained answers, target score 80%).
+- **27 hands-on labs**:
   - **Modbus console under attack**: simulation of a PLC over Modbus/TCP — asset inventory,
     baseline, detection of an unauthorized FC6 write, incident response (restore the tampered value + block the intruder).
   - **IT → OT pivot (attack + defense)**: replay how a phished workstation pivots to the process
@@ -80,6 +84,8 @@ MITRE ATT&CK for ICS and real incidents (Stuxnet, Industroyer, TRITON, Oldsmar).
   - **Mock interview (scored)**: 10 recruiter questions.
   - **DMZ gatekeeper (scored)**: 8 flow requests to relay, refuse or fix.
   - **An OPC UA server in the DMZ**: place servers and firewalls, Reverse Connect, rules, certificates, tests.
+  - **IEC 62443 auditor (scored)**: 8 findings on SLs, maturity, patches and certificates.
+  - **Taking back an OT Windows domain**: separation, LAPS, NTLM, GPOs, rollout, Kerberos.
 - **Progress persistence** (AsyncStorage): lessons read, best quiz scores, labs completed.
 - **Bottom tab bar**: Home, Courses, Labs and Menu (app version), visible on every screen.
 - **Course export**: download the full course (or a single module) as a PDF or a Word-compatible document directly from the app (Courses tab and module screens).
@@ -133,13 +139,14 @@ npm test           # unit tests (jest-expo)
 
 ## Tests
 
-The app ships with a unit and integration test suite (jest + jest-expo, 316 tests across 24 suites):
+The app ships with a unit and integration test suite (jest + jest-expo, 357 tests across 26 suites):
 
 - **Data integrity** — course modules, quiz questions, lab registry and lab datasets (unique ids, valid levels/answers, every module covered).
 - **Export** — HTML/PDF/Word generation: table of contents, anchors, page breaks, per-module export, file sharing mocks.
 - **Progression** — ProgressProvider against a mocked AsyncStorage: lessons, quiz best scores, labs, totals, corrupted-storage recovery.
 - **UI kit** — Title, Pill, ProgressBar, PrimaryButton, Card, Screen.
 - **Labs** — ChoiceLab engine (shuffle, wrong answers, command terminal, USB animation) plus full playthroughs of every lab; objectives/phases consistency for each scenario.
+- **Mock exams** — per-topic draw, thresholds, timer, incomplete paper, best score.
 - **Regressions** — double taps (quiz, labs), premature lab completion, quiz styles, export file name, dashboard resume card.
 - **Navigation** — the real Expo Router routes: bottom tab bar visible on every screen, Courses and Labs stacks, back navigation.
 - **Content quality** — no duplicated key points, Cisco ACL order and direction, corrected facts and typos.

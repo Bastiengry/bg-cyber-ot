@@ -45,7 +45,7 @@ describe('Registre des composants d’ateliers', () => {
       .filter(([, e]) => e.kind === 'scored')
       .map(([id]) => id)
       .sort();
-    expect(scored).toEqual(['detection', 'dmz', 'entretien', 'kepserver', 'trames', 'triage', 'vulns', 'zonage']);
+    expect(scored).toEqual(['auditeur62443', 'detection', 'dmz', 'entretien', 'kepserver', 'trames', 'triage', 'vulns', 'zonage']);
   });
 
   it('getLabEntry refuse les identifiants inconnus, vides ou hérités d’Object', () => {

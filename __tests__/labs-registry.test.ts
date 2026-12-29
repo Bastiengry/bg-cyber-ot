@@ -28,6 +28,8 @@ const LAB_TO_FILE: Record<string, string> = {
   detection: 'detection-lab',
   audit: 'audit-lab',
   entretien: 'entretien-lab',
+  auditeur62443: 'auditeur62443-lab',
+  'domaine-ot': 'domaine-ot-lab',
 };
 
 describe('LABS — registre des ateliers', () => {

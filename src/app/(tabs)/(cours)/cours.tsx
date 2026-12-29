@@ -4,6 +4,8 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Colors, Spacing } from '@/constants/theme';
 import { Card, Pill, ProgressBar, PrimaryButton, Screen, Title } from '@/components/ui';
 import { COURSE_MODULES } from '@/data/courses';
+import { EXAMS } from '@/data/exams';
+import { examScoreKey, examSize } from '@/lib/exam';
 import { exportCourseDoc, exportCoursePdf } from '@/lib/export';
 import { isPassingScore, useProgress } from '@/lib/progress';
 
@@ -73,6 +75,25 @@ export default function Cours() {
         onPress={() => router.push('/glossaire')}
         style={{ marginBottom: Spacing.lg }}
       />
+
+      {EXAMS.map((exam) => {
+        const best = state.quizScores[examScoreKey(exam.id)];
+        return (
+          <Card key={exam.id} onPress={() => router.push({ pathname: '/examen/[id]', params: { id: exam.id } })} style={styles.card}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.md }}>
+              <Text style={styles.emoji}>{exam.emoji}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.index}>EXAMEN BLANC</Text>
+                <Text style={styles.title}>{exam.title}</Text>
+                <Text style={styles.subtitle}>{`${examSize(exam)} questions · ${exam.minutes} min`}</Text>
+              </View>
+              {best && (
+                <Pill label={`${best.correct}/${best.total}`} tone={best.correct / best.total >= exam.passRatio ? 'accent' : 'amber'} />
+              )}
+            </View>
+          </Card>
+        );
+      })}
 
       {COURSE_MODULES.map((mod, index) => {
         const doneCount = mod.lessons.filter((l) => isLessonDone(l.id)).length;

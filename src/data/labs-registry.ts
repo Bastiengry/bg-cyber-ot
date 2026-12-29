@@ -187,4 +187,18 @@ export const LABS: readonly LabMeta[] = [
     subtitle: 'Placer serveurs et pare-feux, choisir le sens des connexions, écrire les règles',
     tag: 'Architecture',
   },
+  {
+    id: 'auditeur62443',
+    emoji: '📐',
+    title: 'Auditeur IEC 62443',
+    subtitle: '8 constats : vecteurs de SL, maturité, correctifs, certificats',
+    tag: 'Certification',
+  },
+  {
+    id: 'domaine-ot',
+    emoji: '🖥️',
+    title: 'Reprendre la main sur un domaine Windows OT',
+    subtitle: 'Séparer, durcir, déployer une GPO et dépanner Kerberos sans arrêter la conduite',
+    tag: 'Durcissement',
+  },
 ] as const;

@@ -25,6 +25,8 @@ import AuditLab from '@/labs/audit-lab';
 import DmzLab from '@/labs/dmz-lab';
 import OpcuaDmzLab from '@/labs/opcua-dmz-lab';
 import EntretienLab from '@/labs/entretien-lab';
+import Auditeur62443Lab from '@/labs/auditeur62443-lab';
+import DomaineOtLab from '@/labs/domaine-ot-lab';
 
 /** Atelier scénarisé : se termine sans score. */
 export type ScenarioLabEntry = { kind: 'scenario'; Component: ComponentType<{ onCompleted: () => void }> };
@@ -59,6 +61,8 @@ export const LAB_COMPONENTS: Record<string, LabEntry> = {
   dmz: { kind: 'scored', Component: DmzLab },
   'opcua-dmz': { kind: 'scenario', Component: OpcuaDmzLab },
   entretien: { kind: 'scored', Component: EntretienLab },
+  auditeur62443: { kind: 'scored', Component: Auditeur62443Lab },
+  'domaine-ot': { kind: 'scenario', Component: DomaineOtLab },
 };
 
 /**

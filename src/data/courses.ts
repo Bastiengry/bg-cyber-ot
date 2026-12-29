@@ -1,3 +1,9 @@
+import {
+  EXIGENCES_62443_MODULE,
+  PROGRAMME_62443_MODULE,
+  SANS_FIL_CAPTEURS_MODULE,
+  WINDOWS_LINUX_MODULE,
+} from './courses-certif';
 import { DMZ_MODULE } from './courses-dmz';
 import { PROFESSIONAL_MODULES } from './courses-metier';
 import { TECHNICAL_MODULES } from './courses-technique';
@@ -1141,11 +1147,19 @@ const CORE_MODULES: CourseModule[] = [
 const [FUNDAMENTALS, ...OTHER_CORE] = CORE_MODULES;
 const [NETWORKING, ...OTHER_TECHNICAL] = TECHNICAL_MODULES;
 
-/** Programme de formation, dans l'ordre pédagogique : les réseaux suivent les fondamentaux, la DMZ suit l'architecture. */
+/** Modules insérés juste après un module du socle, qu'ils approfondissent. */
+const FOLLOW_UPS: Record<string, CourseModule[]> = {
+  'architecture-securisee': [DMZ_MODULE],
+  durcissement: [WINDOWS_LINUX_MODULE],
+  'iec-62443': [PROGRAMME_62443_MODULE, EXIGENCES_62443_MODULE],
+  'plc-ihm-durcissement': [SANS_FIL_CAPTEURS_MODULE],
+};
+
+/** Programme de formation, dans l'ordre pédagogique : les réseaux suivent les fondamentaux. */
 export const COURSE_MODULES: CourseModule[] = [
   FUNDAMENTALS,
   NETWORKING,
-  ...OTHER_CORE.flatMap((m) => (m.id === 'architecture-securisee' ? [m, DMZ_MODULE] : [m])),
+  ...OTHER_CORE.flatMap((m) => [m, ...(FOLLOW_UPS[m.id] ?? [])]),
   ...OTHER_TECHNICAL,
   ...PROFESSIONAL_MODULES,
 ];
