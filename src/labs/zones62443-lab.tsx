@@ -19,7 +19,7 @@ const PHASES: LabPhase[] = [
       '[+] N4/5 : MES, ERP, postes bureautiques',
     ],
     brief:
-      'Vous êtes intégré 62443 sur une usine d’agroalimentaire. La cartographie remontée montre un réseau plat historique : tout communique avec tout. Premier pas de 62443-3-2 : regrouper les actifs aux exigences communes.',
+      'Vous êtes intégrateur 62443 sur une usine d’agroalimentaire. La cartographie remontée montre un réseau plat historique : tout communique avec tout. Premier pas de 62443-3-2 : regrouper les actifs aux exigences communes.',
     choices: [
       {
         label: 'Découper par fonction de procédé : une zone par ligne de production (automates + capteurs + variateurs), une zone supervision, une zone ingénierie, l’IT séparée',
@@ -115,26 +115,24 @@ const PHASES: LabPhase[] = [
       '>  name SUPERVISION-OT',
       '> vlan 62',
       '>  name INGENIERIE',
-      '> ! Conduit C1 : supervision -> cellules (Modbus 502, OPC UA 4840)',
-      '> ip access-list extended CONDUIT-C1',
+      '> ip access-list extended VERS-CELLULES',
+      '>  remark Conduit C1 : supervision -> cellules (Modbus 502, OPC UA 4840)',
       '>  permit tcp host 10.20.30.40 10.20.60.0 0.0.0.255 eq 502',
       '>  permit tcp host 10.20.30.40 10.20.60.0 0.0.0.255 eq 4840',
-      '>  deny   ip any any log',
-      '> interface vlan 60',
-      '>  ip access-group CONDUIT-C1 in',
-      '> ! Conduit C2 : ingénierie -> cellules, uniquement en fenêtre maintenance',
-      '> ip access-list extended CONDUIT-C2',
+      '>  remark Conduit C2 : ingénierie -> cellules, uniquement en fenêtre maintenance',
       '>  permit tcp host 10.20.62.10 10.20.60.0 0.0.0.255 eq 102 time-range MAINTENANCE',
       '>  deny   ip any any log',
+      '> interface vlan 60',
+      '>  ip access-group VERS-CELLULES out',
     ],
     brief:
       'Les SL sont fixées. Maintenant, la partie concrète que votre intégrateur attend : chaque conduit devient un VLAN, une ACL et des flux explicites sur les switches de niveau 3.',
     choices: [
       {
-        label: 'Un VLAN par zone, une ACL par conduit : flux nommés autorisés, tout le reste refusé avec journalisation',
+        label: 'Un VLAN par zone, des règles d’ACL par conduit : flux nommés autorisés, tout le reste refusé avec journalisation',
         correct: true,
         feedback:
-          'C’est la traduction littérale du dossier 62443 en configuration : vlan 60/61/62, ACL CONDUIT-C1/C2 avec permit explicites et deny any log. La règle time-range de C2 matérialise la fenêtre de maintenance — l’écriture hors fenêtre devient impossible au niveau réseau, pas seulement interdite sur le papier.',
+          'C’est la traduction littérale du dossier 62443 en configuration : vlan 60/61/62, une ACL en entrée de la zone cellules avec les permit explicites de C1 et C2, puis deny any log. La règle time-range de C2 matérialise la fenêtre de maintenance — l’écriture hors fenêtre devient impossible au niveau réseau, pas seulement interdite sur le papier.',
       },
       {
         label: 'Des VLAN, mais sans ACL : la séparation des diffusions suffit',

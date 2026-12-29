@@ -121,13 +121,13 @@ const PHASES: LabPhase[] = [
         label: 'Faire osciller les convertisseurs : montée à 1 410 Hz (~15 min), descente à 2 Hz (~50 min), retour à 1 064 Hz — en boucle, pendant des mois',
         correct: true,
         feedback:
-          'C’est la signature réelle du code : cycles successifs de sur-vitesse (rotor à la limite de rupture) et d’arrêts quasi complets (rotor déséquilibré avec l’UF₆ à l’intérieur). Fatigue mécanique casse les centrifugeuses une à une : environ 1 000 déclassées fin 2009–début 2010, sans panne « spectaculaire » identifiable.',
+          'C’est la signature réelle du code : cycles successifs de sur-vitesse (rotor à la limite de rupture) et d’arrêts quasi complets (rotor déséquilibré avec l’UF₆ à l’intérieur). La fatigue mécanique casse les centrifugeuses une à une : environ 1 000 déclassées fin 2009–début 2010, sans panne « spectaculaire » identifiable.',
       },
       {
         label: 'Monter toutes les fréquences à 1 410 Hz et y rester',
         correct: false,
         feedback:
-          'Tout cassera d’un coup, avec vibrations et décrochages manifestes : le personnel verrait immédiatement la cascade entière tomber. La destruction discrète exige du patient.',
+          'Tout cassera d’un coup, avec vibrations et décrochages manifestes : le personnel verrait immédiatement la cascade entière tomber. La destruction discrète exige de la patience.',
       },
       {
         label: 'Arrêter brutalement toutes les cascades',
@@ -145,7 +145,7 @@ const PHASES: LabPhase[] = [
       '> s7-sign verify --project FEP --against reference.dbf',
       '[!] Blocs inconnus DB99/FB100 retrouvés → recharger les programmes signés',
       '> capteur externe : ALERTE si vibration > 4,5 mm/s ou |f - 1 064 Hz| > 15 Hz',
-      '[+] Mesure indépendante du controller : le rejet des valeurs rejouées est détecté',
+      '[+] Mesure indépendante du contrôleur : le rejet des valeurs rejouées est détecté',
     ],
     brief:
       'Vous êtes maintenant l’ingénieur cyber-OT du site. Les centrifugeuses cassent trop souvent, le pupitre affiche pourtant des valeurs parfaites. Par où commencer ?',
@@ -281,7 +281,7 @@ export default function StuxnetLab({ onCompleted }: { onCompleted: () => void })
       emoji="⚙️"
       title="Stuxnet : centrifugeuses sous sabotage"
       intro={
-        'Scénario fondé sur Stuxnet (découvert en juin 2010), premier cyber-arme documenté visant la destruction physique : les centrifugeuses IR-1 de l’usine d’enrichissement de Natanz (Iran), censées être hors d’atteinte derrière un air gap.\n\n' +
+        'Scénario fondé sur Stuxnet (découvert en juin 2010), première cyberarme documentée visant la destruction physique : les centrifugeuses IR-1 de l’usine d’enrichissement de Natanz (Iran), censées être hors d’atteinte derrière un air gap.\n\n' +
         'Vous rejouez la chaîne d’attaque sur une cascade de 12 centrifugeuses — comparez la mesure réelle et l’affichage du pupitre — puis vous passez côté défense.'
       }
       objectives={OBJECTIVES}

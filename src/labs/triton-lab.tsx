@@ -45,7 +45,7 @@ const PHASES: LabPhase[] = [
     title: 'La compromission initiale',
     commandLines: [
       '> # Point d’entrée observé dans TRITON (rapport FireEye, 2017)',
-      '[!] Poste d’ingénierie SIS (TsHi / TriStation) compromis',
+      '[!] Poste d’ingénierie SIS (TriStation) compromis',
       '[+] Accès initial via l’IT, pivot progressif vers la DMZ industrielle',
       '$ mimikatz # sekurlsa::logonpasswords',
       '[+] Identifiants d’ingénierie récupérés sur le poste',
@@ -109,19 +109,19 @@ const PHASES: LabPhase[] = [
     title: 'L’indicateur qui a tout révélé',
     commandLines: [
       '> # Comment TRITON a été découvert',
-      '[!] Crash répété du processus TsHi sur le poste d’ingénierie SIS',
+      '[!] Contrôleurs Triconex passés en état sûr : arrêt d’urgence sans cause procédé',
       '[!] Trafic TriStation jamais observé hors des fenêtres de maintenance',
-      '[+] L’exploitant a arrêté l’installation par précaution',
+      '[+] Un premier arrêt, quelques mois plus tôt, avait été pris pour une panne',
       '[+] Analyse : implant TRITON, tentative d’exécution de code sur le SIS',
     ],
     brief:
       'La découverte de TRITON n’est pas venue d’un IDS. Quel indicateur, visible par les équipes locales, a déclenché l’investigation ?',
     choices: [
       {
-        label: 'Le processus de supervision du SIS (TsHi) qui plantait de façon répétée sur le poste d’ingénierie : un symptôme que l’exploitant a su remarquer et escalader',
+        label: 'Des arrêts d’urgence inexpliqués, déclenchés par les contrôleurs SIS eux-mêmes passés en état sûr : une anomalie que l’exploitant a fini par faire analyser',
         correct: true,
         feedback:
-          'Oui — l’implant crashait le processus TsHi pendant ses opérations. Un technicien a su qu’un crash répété du processus de supervision n’était pas normal et l’a escaladé. Morale : les équipes locales connaissent le comportement normal ; apprenez-leur à signaler les anomalies.',
+          'Oui — en août 2017, une erreur dans l’attaque a fait échouer une vérification entre les processeurs redondants des Triconex, qui se sont mis en état sûr et ont arrêté l’unité. L’enquête a alors mis au jour l’implant. Morale : un arrêt de sécurité sans cause procédé doit aussi être investigué sous l’angle cyber.',
       },
       {
         label: 'Une alerte antivirus sur le poste d’ingénierie qui a détecté l’implant',
@@ -148,7 +148,7 @@ const PHASES: LabPhase[] = [
       '[+] IEC 61511 + IEC 62443-3-3 SL3 appliqués conjointement au périmètre SIS',
     ],
     brief:
-      'Direction vous demande un plan cyber-safety pour le SIS. Quels sont les deux piliers non négociables ?',
+      'La direction vous demande un plan cyber-safety pour le SIS. Quels sont les deux piliers non négociables ?',
     choices: [
       {
         label: 'Séparer DCS et SIS (pas de flux direct, poste d’ingénierie dédié et durci) et surveiller activement le SIS (toute session TriStation hors fenêtre = alerte critique, intégrité suivie)',
@@ -166,7 +166,7 @@ const PHASES: LabPhase[] = [
         label: 'Migrer le SIS vers un modèle plus récent : le matériel moderne résoudra le problème',
         correct: false,
         feedback:
-          'Triton visait un contrôleur récent et certifié. Le renouvellement matériel ne remplace pas l’architecture (séparation, durcissement, surveillance) ni les processus (gestion des accès, fenêtres, tests).',
+          'Triton visait un contrôleur pourtant certifié pour la sécurité. Le renouvellement matériel ne remplace pas l’architecture (séparation, durcissement, surveillance) ni les processus (gestion des accès, fenêtres, tests).',
       },
     ],
   },

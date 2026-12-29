@@ -61,10 +61,17 @@ export default function Cours() {
         </View>
         <Text style={styles.exportHint}>
           Génère un document lisible/imprimable : le fichier s’ouvre dans la feuille de partage
-          Android (enregistrer, e-mail, Drive…).
+          du téléphone (enregistrer, e-mail, Drive…).
         </Text>
         {error && <Text style={styles.exportError}>{error}</Text>}
       </Card>
+
+      <PrimaryButton
+        label="Ouvrir le glossaire"
+        tone="blue"
+        onPress={() => router.push('/glossaire')}
+        style={{ marginBottom: Spacing.lg }}
+      />
 
       {COURSE_MODULES.map((mod, index) => {
         const doneCount = mod.lessons.filter((l) => isLessonDone(l.id)).length;

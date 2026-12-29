@@ -1,5 +1,5 @@
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), back: jest.fn() },
+  router: { push: jest.fn(), dismissTo: jest.fn() },
   Stack: { Screen: () => null },
   useLocalSearchParams: jest.fn(() => ({})),
 }));
@@ -36,16 +36,16 @@ import { QUIZ_QUESTIONS } from '@/data/quizzes';
 import { TRIAGE_LOGS } from '@/data/labs-data';
 import { ProgressProvider, useProgress, type ProgressApi } from '@/lib/progress';
 import Home from '@/app/(tabs)/index';
-import Cours from '@/app/(tabs)/cours';
-import Ateliers from '@/app/(tabs)/ateliers';
-import QuizScreen from '@/app/quiz/[id]';
-import ModuleScreen from '@/app/module/[id]';
-import LabScreen from '@/app/lab/[id]';
+import Cours from '@/app/(tabs)/(cours)/cours';
+import Ateliers from '@/app/(tabs)/(ateliers)/ateliers';
+import QuizScreen from '@/app/(tabs)/(cours)/quiz/[id]';
+import ModuleScreen from '@/app/(tabs)/(cours)/module/[id]';
+import LabScreen from '@/app/(tabs)/(ateliers)/lab/[id]';
 import { buttonLabel, pressablesOf, renderUI } from './helpers/render';
 
 const mockedParams = useLocalSearchParams as jest.Mock;
 const mockedPush = router.push as jest.Mock;
-const mockedBack = router.back as jest.Mock;
+const mockedDismissTo = router.dismissTo as jest.Mock;
 
 let progress: ProgressApi | null = null;
 function Probe() {
@@ -88,7 +88,7 @@ beforeEach(async () => {
   progress = null;
   await AsyncStorage.clear();
   mockedPush.mockClear();
-  mockedBack.mockClear();
+  mockedDismissTo.mockClear();
   (Sharing.isAvailableAsync as jest.Mock).mockClear();
   (Print.printToFileAsync as jest.Mock).mockClear();
 });
@@ -134,7 +134,7 @@ describe('Écran Quiz', () => {
     expect(progress!.totals.quizDone).toBe(1);
     expect(progress!.totals.quizPassed).toBe(0);
     await press(pressableWithText(tree, 'Retour au module'));
-    expect(mockedBack).toHaveBeenCalled();
+    expect(mockedDismissTo).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: MODULE } });
   });
 
   it('un second appui sur une option ne compte pas deux fois', async () => {
@@ -271,39 +271,30 @@ describe('Onglets', () => {
       first.lessons.forEach((l) => progress!.markLessonDone(l.id));
     });
     await press(pressableWithText(tree, 'Continuer'));
-    expect(mockedPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: COURSE_MODULES[1].id } });
+    expect(mockedPush).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: COURSE_MODULES[1].id } }, { withAnchor: true });
   });
 
-  it('Accueil : liste tous les cours avec leur progression', async () => {
+  it('Accueil : ne liste plus tous les cours ni tous les ateliers (ils ont leur onglet)', async () => {
     const tree = await renderScreen(h(Home));
     const text = screenText(tree);
-    COURSE_MODULES.forEach((m) => expect(text).toContain(m.title));
-    expect(text).toContain('Tous les cours');
-    // Le premier module n'a aucune leçon lue ni quiz validé.
-    const first = COURSE_MODULES[0];
-    expect(text).toContain(`0/${first.lessons.length} leçons · quiz à faire`);
+    expect(text).toContain(COURSE_MODULES[0].title);
+    COURSE_MODULES.slice(1).forEach((m) => expect(text).not.toContain(m.title));
+    expect(text).toContain(LABS[0].title);
+    LABS.slice(1).forEach((l) => expect(text).not.toContain(l.title));
   });
 
-  it('Accueil : le bouton « Tous les cours » ouvre l’onglet Cours', async () => {
+  it('Accueil : propose le premier atelier non terminé', async () => {
     const tree = await renderScreen(h(Home));
-    await press(pressableWithText(tree, 'Tous les cours'));
-    expect(mockedPush).toHaveBeenCalledWith('/cours');
+    await act(async () => progress!.markLabDone(LABS[0].id));
+    await press(pressableWithText(tree, `Prochain atelier : ${LABS[1].title}`));
+    expect(mockedPush).toHaveBeenCalledWith({ pathname: '/lab/[id]', params: { id: LABS[1].id } }, { withAnchor: true });
   });
 
-  it('Accueil : la progression des cours se met à jour dans la liste', async () => {
+  it('Accueil : tous les ateliers terminés, plus aucun atelier proposé', async () => {
     const tree = await renderScreen(h(Home));
-    const first = COURSE_MODULES[0];
-    await act(async () => {
-      first.lessons.forEach((l) => progress!.markLessonDone(l.id));
-      progress!.saveQuizScore(first.id, { correct: 5, total: 5 });
-    });
-    expect(screenText(tree)).toContain(`${first.lessons.length}/${first.lessons.length} leçons · quiz ✅ validé`);
-  });
-
-  it('Accueil : ouvrir un atelier', async () => {
-    const tree = await renderScreen(h(Home));
-    await press(pressableWithText(tree, LABS[0].title));
-    expect(mockedPush).toHaveBeenCalledWith({ pathname: '/lab/[id]', params: { id: LABS[0].id } });
+    await act(async () => LABS.forEach((l) => progress!.markLabDone(l.id)));
+    expect(screenText(tree)).toContain('Tous les ateliers sont terminés');
+    expect(screenText(tree)).not.toContain('Prochain atelier');
   });
 
   it('Cours : liste les modules et affiche le score de quiz', async () => {

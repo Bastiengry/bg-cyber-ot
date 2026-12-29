@@ -47,11 +47,11 @@ import { QUIZ_QUESTIONS } from '@/data/quizzes';
 import { TRIAGE_LOGS, ZONAGE_ITEMS } from '@/data/labs-data';
 import { ProgressProvider, STORAGE_KEY, labScoreKey } from '@/lib/progress';
 import Home from '@/app/(tabs)/index';
-import Cours from '@/app/(tabs)/cours';
-import Ateliers from '@/app/(tabs)/ateliers';
-import ModuleScreen from '@/app/module/[id]';
-import QuizScreen from '@/app/quiz/[id]';
-import LabScreen from '@/app/lab/[id]';
+import Cours from '@/app/(tabs)/(cours)/cours';
+import Ateliers from '@/app/(tabs)/(ateliers)/ateliers';
+import ModuleScreen from '@/app/(tabs)/(cours)/module/[id]';
+import QuizScreen from '@/app/(tabs)/(cours)/quiz/[id]';
+import LabScreen from '@/app/(tabs)/(ateliers)/lab/[id]';
 import { buttonLabel, pressablesOf, renderUI } from '../helpers/render';
 import { flush, press, pressableWithText, screenText } from './helpers';
 

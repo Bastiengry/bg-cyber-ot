@@ -23,7 +23,7 @@ export function renderUI(element: ReactElement): ReactTestRenderer {
 export function cleanupAllTrees(): void {
   for (const tree of mounted) {
     try {
-      tree.unmount();
+      act(() => tree.unmount());
     } catch {
       // déjà démonté par le test lui-même
     }

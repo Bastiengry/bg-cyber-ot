@@ -40,12 +40,12 @@ describe('Registre des composants d’ateliers', () => {
     expect(Object.keys(LAB_COMPONENTS).sort()).toEqual(LABS.map((l) => l.id).sort());
   });
 
-  it('seuls triage, zonage et vulns sont notés', () => {
+  it('la liste des ateliers notés est exacte', () => {
     const scored = Object.entries(LAB_COMPONENTS)
       .filter(([, e]) => e.kind === 'scored')
       .map(([id]) => id)
       .sort();
-    expect(scored).toEqual(['triage', 'vulns', 'zonage']);
+    expect(scored).toEqual(['detection', 'entretien', 'kepserver', 'trames', 'triage', 'vulns', 'zonage']);
   });
 
   it('getLabEntry refuse les identifiants inconnus, vides ou hérités d’Object', () => {

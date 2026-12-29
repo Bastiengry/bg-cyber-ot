@@ -146,13 +146,13 @@ const PHASES: LabPhase[] = [
     title: 'Le filtrage réseau côté pare-feu',
     commandLines: [
       '> # Cisco IOS — zone industrielle, VLAN 70 (automates)',
-      'ip access-list extended ACL-OT-70-IN',
+      'ip access-list extended ACL-OT-70',
       ' permit tcp host 10.70.10.5 10.70.1.0 0.0.0.255 eq 102   ! poste ingenierie uniquement',
       ' deny   tcp any 10.70.1.0 0.0.0.255 eq 102 log',
       ' permit udp any 10.70.1.0 0.0.0.255 eq 44818             ! EtherNet/IP si requis',
       '!',
       'interface Vlan70',
-      ' ip access-group ACL-OT-70-IN in',
+      ' ip access-group ACL-OT-70 out',
     ],
     brief:
       'En complément du durcissement des automates, quelle règle de pare-feu structure la défense ?',

@@ -17,6 +17,15 @@ const LAB_TO_FILE: Record<string, string> = {
   ransomware: 'ransomware-lab',
   iec104: 'iec104-lab',
   vulns: 'vulns-lab',
+  kepserver: 'kepserver-lab',
+  trames: 'trames-lab',
+  telemaintenance: 'telemaintenance-lab',
+  risque: 'risque-lab',
+  batiment: 'batiment-lab',
+  forensique: 'forensique-lab',
+  detection: 'detection-lab',
+  audit: 'audit-lab',
+  entretien: 'entretien-lab',
 };
 
 describe('LABS — registre des ateliers', () => {

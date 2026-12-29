@@ -1,3 +1,5 @@
+import { EXTRA_QUESTIONS } from './quizzes-extra';
+
 /**
  * Question de quiz. `moduleId` la rattache à un module de COURSE_MODULES et
  * `answerIndex` désigne la bonne option dans `options`.
@@ -11,8 +13,7 @@ export type QuizQuestion = {
   explanation: string;
 };
 
-/** Banque de questions de tous les modules, regroupées par `moduleId`. */
-export const QUIZ_QUESTIONS: QuizQuestion[] = [
+const CORE_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q-fond-1',
     moduleId: 'fondamentaux-ot',
@@ -39,7 +40,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     ],
     answerIndex: 2,
     explanation:
-      'Le serveur d’ingénierie déployait les projets automates (niveau 2/3) : le compromettre permet de reprogrammer les PLC, comme l’a fait Stuxnet.',
+      'Le serveur d’ingénierie déploie les projets automates (niveau 2/3) : le compromettre permet de reprogrammer les PLC, comme l’a fait Stuxnet.',
   },
   {
     id: 'q-fond-3',
@@ -77,7 +78,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       'Le retirer immédiatement du service, quel qu’en soit le coût',
       'Le laisser sans mesure, l’air gap suffit',
       'Risque documenté + compensations : filtrage strict, isolation réseau, surveillance dédiée',
-      'Scanner salement tous les mois pour détecter les intrusions',
+      'Lancer un scan agressif tous les mois pour détecter les intrusions',
     ],
     answerIndex: 2,
     explanation:
@@ -113,7 +114,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     ],
     answerIndex: 1,
     explanation:
-      'Industroyer implémente nativement IEC 101/104, 61850 et OPC UA : changer les adresses suffit à viser une autre sous-station.',
+      'Industroyer implémente nativement IEC 101/104, 61850 et OPC DA : changer les adresses suffit à viser une autre sous-station.',
   },
   {
     id: 'q-proto-4',
@@ -379,7 +380,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: 'q-detec-3',
     moduleId: 'detection-reponse',
-    prompt: 'Qu’est-ce qui fait qu‘une alerte OT est utile ?',
+    prompt: 'Qu’est-ce qui fait qu’une alerte OT est utile ?',
     options: [
       'Son volume élevé qui montre l’activité du SOC',
       'Sa précision et l’existence d’une procédure de réponse associée',
@@ -438,13 +439,13 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     prompt: 'Que couvrent les exigences fonctionnelles (FR) de l’IEC 62443 ?',
     options: [
       'Les exigences de qualité logicielle des interfaces web',
-      'Des familles de besoins : identification, contrôle d’accès, intégrité, journalisation, réponse…',
+      'Sept familles de besoins : identification, contrôle d’usage, intégrité, confidentialité, flux, réponse, disponibilité',
       'Les niveaux de sécurité fonctionnelle SIL',
       'Les formats d’échange de données industrielles',
     ],
     answerIndex: 1,
     explanation:
-      'FR1 à FR10 structurent les besoins de sécurité par zone/équipement : un langage commun entre exploitant, intégrateur et fournisseur.',
+      'FR1 à FR7 structurent les besoins de sécurité par zone/équipement : un langage commun entre exploitant, intégrateur et fournisseur.',
   },
   {
     id: 'q-ref-3',
@@ -684,7 +685,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     ],
     answerIndex: 1,
     explanation:
-      'Les Foundation Requirements vont de FR1 (identification et authentification) \u00e0 FR7 (disponibilit\u00e9 des ressources), en passant par contr\u00f4le d\u2019acc\u00e8s, int\u00e9grit\u00e9, confidentialit\u00e9, restriction des flux et r\u00e9ponse aux incidents.',
+      'Les Foundational Requirements vont de FR1 (identification et authentification) \u00e0 FR7 (disponibilit\u00e9 des ressources), en passant par contr\u00f4le d\u2019acc\u00e8s, int\u00e9grit\u00e9, confidentialit\u00e9, restriction des flux et r\u00e9ponse aux incidents.',
   },
   {
     id: 'q-62443-5',
@@ -798,10 +799,10 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: 'q-s7-3',
     moduleId: 's7comm-profinet',
     prompt: 'Quelle commande S7comm/s7comm-plus arrête un CPU sans erreur ni crash ?',
-    options: ['PLC_STOP', 'DB_WRITE', 'SZL_READ', 'WarmRestart'],
+    options: ['PLC Stop', 'DB_WRITE', 'SZL_READ', 'WarmRestart'],
     answerIndex: 0,
     explanation:
-      'La fonction d\u2019arrêt (PLC_STOP en s7comm-plus) met le CPU en STOP proprement : la ligne s\u2019arrête net, sans alarme réseau — démonstration classique de l\u2019arrêt non authentifié.',
+      'La fonction d\u2019arrêt (PLC Stop) met le CPU en STOP proprement : la ligne s\u2019arrête net, sans alarme réseau — démonstration classique de l\u2019arrêt non authentifié.',
   },
   {
     id: 'q-s7-4',
@@ -861,7 +862,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     options: ['IEC 62351 (104 via TLS)', 'DNP3 Secure Authentication', 'WPA3-Entreprise', 'NIST 800-82 rev. 3'],
     answerIndex: 0,
     explanation:
-      'IEC 62351, partie 6, définit « 104 TLS ». DNP3-SA est son équivalent côté DNP3 ; WPA3 et le NIST 800-82 ne normalisent pas le protocole lui-même.',
+      'IEC 62351 protège 104 par TLS (partie 3) et authentifie les échanges (partie 5). DNP3-SA est son équivalent côté DNP3 ; WPA3 et le NIST 800-82 ne normalisent pas le protocole lui-même.',
   },
   {
     id: 'q-dnp3-4',
@@ -869,13 +870,13 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     prompt: 'Comment Industroyer (Ukraine, 2016) a-t-il combiné IEC 104 et IEC 101 ?',
     options: [
       'Le 104 pour chiffrer le SCADA, le 101 pour voler les journaux',
-      'Le 104 pour ouvrir des disjoncteurs, le 101 sur les liaisons série pour empêcher la re fermeture',
+      'Le 104 pour ouvrir des disjoncteurs, le 101 sur les liaisons série pour empêcher la refermeture',
       'Le 101 pour lancer le malware, le 104 pour le propager',
       'Les deux protocoles ont servi à injecter des mesures fausses',
     ],
     answerIndex: 1,
     explanation:
-      'Le malware a parlé IEC 104 vers les sous-stations pour ouvrir des disjoncteurs, puis IEC 101 sur les liaisons descendantes pour empêcher les télé-relais de re fermer : une attaque orchestrée sur deux couches du même standard.',
+      'Le malware a parlé IEC 104 vers les sous-stations pour ouvrir des disjoncteurs, puis IEC 101 sur les liaisons descendantes pour empêcher les télé-relais de refermer : une attaque orchestrée sur deux couches du même standard.',
   },
   {
     id: 'q-dnp3-5',
@@ -1000,7 +1001,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     ],
     answerIndex: 1,
     explanation:
-      'LoRaWAN a une sécurité applicative faible (clés réseau partagées, pas de chiffrement de bout en bout par défaut) : réservé aux mesures non sensibles, serveur isolé, jamais de commande d\u2019actionneur sans authentification forte.',
+      'LoRaWAN chiffre nativement, mais sa sécurité dépend d’une gestion des clés souvent faible (clés identiques sur le parc, activation ABP) : réservé aux mesures non sensibles, serveur isolé, jamais de commande d\u2019actionneur sans authentification forte.',
   },
   {
     id: 'q-plc-5',
@@ -1325,3 +1326,6 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       'Volt Typhoon utilise les outils présents et des routeurs SOHO compromis pour rester discret et pré-positionné, ce qui impose une détection comportementale.',
   },
 ];
+
+/** Banque de questions de tous les modules, rattachées par `moduleId`. */
+export const QUIZ_QUESTIONS: QuizQuestion[] = [...CORE_QUESTIONS, ...EXTRA_QUESTIONS];

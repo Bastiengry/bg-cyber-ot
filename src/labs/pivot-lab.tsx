@@ -138,14 +138,14 @@ const PHASES: LabPhase[] = [
       '  vlan 61',
       '   name MAINTENANCE',
       '  vlan 60',
-      '   name PROCES',
+      '   name PROCEDE',
       '  ip access-list extended FROM-IT',
-      '   deny   ip 10.10.0.0 0.0.0.255 10.60.0.0 0.0.0.255',
-      '   permit  tcp host 10.10.0.51 host 10.60.1.11 eq 102',
-      '   deny   ip any 10.60.0.0 0.0.0.255 log',
-      '  interface Vlan61',
-      '   description PATTE-OT-SRV-MAINT',
-      '   ip access-group FROM-IT in',
+      '   permit tcp host 10.10.0.51 host 10.60.1.11 eq 102',
+      '   deny   ip 10.10.0.0 0.0.0.255 10.60.0.0 0.0.255.255 log',
+      '   deny   ip any 10.60.0.0 0.0.255.255 log',
+      '  interface Vlan60',
+      '   description VLAN-PROCEDE',
+      '   ip access-group FROM-IT out',
       'interface range Gi0/10-24',
       ' switchport mode access',
       ' switchport access vlan 60',
@@ -186,7 +186,7 @@ export default function PivotLab({ onCompleted }: { onCompleted: () => void }) {
       emoji="🕸️"
       title="Pivot IT → OT"
       intro={
-        'Scénario inspiré de cas réels (aciérie allemande 2014 : hameçonnage côté bureau de progression jusqu’au four ; Trisis 2017 ; rançongiciels franchissant la frontière IT/OT) : un compromis banal en informatique de bureau finit devant un automate.\n\n' +
+        'Scénario inspiré de cas réels (aciérie allemande 2014 : hameçonnage côté bureautique, puis progression jusqu’au haut fourneau ; Trisis 2017 ; rançongiciels franchissant la frontière IT/OT) : un compromis banal en informatique de bureau finit devant un automate.\n\n' +
         'Vous jouerez l’attaque étape par étape, puis la défense ingénieur cyber-OT.'
       }
       objectives={OBJECTIVES}

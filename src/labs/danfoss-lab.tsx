@@ -39,7 +39,7 @@ const PHASES: LabPhase[] = [
         label: 'Surveiller les bases de données marketing pour exploiter des données clients',
         correct: false,
         feedback:
-          'Cette angle touche l’IT commerciale, pas la chaîne du froid. Le sabotage de la distribution visiait la régulation elle-même, pas les données.',
+          'Cet angle touche l’IT commerciale, pas la chaîne du froid. Le sabotage de la distribution visiait la régulation elle-même, pas les données.',
       },
     ],
   },
@@ -109,7 +109,7 @@ const PHASES: LabPhase[] = [
         label: 'Chiffrer les bases de données commerciales des magasins (rançongiciel classique)',
         correct: false,
         feedback:
-          'Cette angle est IT et a déjà été vu mille fois. Ce qui a fait de cet incident un cas d’école OT, c’est l’effet physique sur une chaîne critique, pas le chiffrement.',
+          'Cet angle est IT et a déjà été vu mille fois. Ce qui a fait de cet incident un cas d’école OT, c’est l’effet physique sur une chaîne critique, pas le chiffrement.',
       },
     ],
   },
@@ -118,11 +118,11 @@ const PHASES: LabPhase[] = [
     commandLines: [
       '> conf t',
       '  ip access-list extended FROID-WEB',
-      '   deny   tcp any any range 80 443',
       '   permit tcp host 10.10.0.9 host 10.20.70.21 eq 443',
+      '   deny   tcp any any range 80 443 log',
       '  interface Vlan70',
       '   description FROID-OT (aucune route Internet)',
-      '   ip access-group FROID-WEB in',
+      '   ip access-group FROID-WEB out',
       '[+] Interfaces admin retirées d’Internet (nft/ACL périmétrique + VLAN sans route sortante)',
       '> firmware ak-sm800a --upgrade 4.3.1   / plan de remplacement AK-SC355 (EOL)',
       '> config set --security-level strict --passwords unique',
@@ -254,7 +254,7 @@ export default function DanfossLab({ onCompleted }: { onCompleted: () => void })
       emoji="🧊"
       title="Dégivrage forcé : Danfoss (2026)"
       intro={
-        'Scénario fondé sur l’incident réaliste du 11–12 octobre 2026 : des régulateurs de froid Danfoss exposés sur Internet (interfaces StoreView), contournement d’authentification documenté puis injection de commandes, dégivrage forcé pendant la nuit dans ≈700 magasins français.\n\n' +
+        'Scénario fondé sur l’incident réel du 11–12 octobre 2026 : des régulateurs de froid Danfoss exposés sur Internet (interfaces StoreView), contournement d’authentification documenté puis injection de commandes, dégivrage forcé pendant la nuit dans ≈700 magasins français.\n\n' +
         'Vous rejouez la chaîne d’attaque étape par étape sur un parc de 12 magasins — observez les températures, inspectez les régulateurs — puis vous vous mettez à la place de la défense.'
       }
       objectives={OBJECTIVES}

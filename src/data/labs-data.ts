@@ -72,7 +72,7 @@ export const TRIAGE_LOGS: TriageLog[] = [
     source: 'IHM_MIX01',
     text: 'Opérateur lance la recette « Lot A-42 » depuis l’écran de conduite',
     suspicious: false,
-    why: 'Action opérateur normale, horaire de bon, depuis un poste déclaré.',
+    why: 'Action opérateur normale, à un horaire habituel, depuis un poste déclaré.',
   },
   {
     id: 'log-9',
@@ -94,7 +94,7 @@ export const TRIAGE_LOGS: TriageLog[] = [
     id: 'log-11',
     time: '10:12:40',
     source: 'PLC_FINAL (10.42.1.150)',
-    text: 'Commande explicitée par l’équipe production : bascule du poste en mode local pour maintenance',
+    text: 'Commande annoncée par l’équipe production : bascule du poste en mode local pour maintenance',
     suspicious: false,
     why: 'Intervention planifiée, documentée par l’exploitation : pas d’alerte.',
   },
@@ -166,14 +166,14 @@ export const ZONAGE_ITEMS: ZonageItem[] = [
     asset: 'Miroir de mises à jour antivirus pour les IHM',
     hint: 'Il distribue des correctifs de l’IT vers l’OT sans chemin de retour.',
     zone: 'DMZ 3.5',
-    why: 'Le miroir de mise à jour est un service d’analyse typique de la DMZ industrielle.',
+    why: 'Le miroir de mise à jour est un service d’échange typique de la DMZ industrielle.',
   },
   {
     id: 'z-8',
     asset: 'Poste de télémaintenance fournisseur, résident sur le VLAN supervision, accès permanent',
     hint: 'Il n’est ni automation, ni supervision, ni service d’échange contrôlé.',
     zone: 'Purdue 2',
-    why: 'C’est un piège : un accès fournisseur permanent au niveau 2 est une erreur d’architecture — il doit être déplacé en DMZ (jump host), frontalisé et journalisé.',
+    why: 'C’est un piège : un accès fournisseur permanent au niveau 2 est une erreur d’architecture — il doit être déplacé en DMZ (jump host), filtré et journalisé.',
   },
 ];
 

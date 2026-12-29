@@ -171,7 +171,7 @@ export default function RansomwareLab({ onCompleted }: { onCompleted: () => void
       }
       objectives={OBJECTIVES}
       phases={PHASES}
-      finalNote="À retenir : un rançongiciel frappe d’abord l’IT, mais c’est la frontière IT/OT et les dépendances métier qui décident de l’impact sur la production. flux superflus (SMB, RDP) à supprimer dans la DMZ, PCA listant les dépendances IT, sauvegardes hors ligne testées, reconstruction plutôt que nettoyage, et jalons NIS2 24 h / 72 h / 1 mois."
+      finalNote="À retenir : un rançongiciel frappe d’abord l’IT, mais c’est la frontière IT/OT et les dépendances métier qui décident de l’impact sur la production. Flux superflus (SMB, RDP) à supprimer dans la DMZ, PCA listant les dépendances IT, sauvegardes hors ligne testées, reconstruction plutôt que nettoyage, et jalons NIS2 24 h / 72 h / 1 mois."
       onCompleted={onCompleted}
     />
   );

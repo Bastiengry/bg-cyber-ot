@@ -159,7 +159,8 @@ export function computeTotals(state: ProgressState): ProgressTotals {
     ? Math.round((quizScores.reduce((acc, s) => acc + scoreRatio(s), 0) / quizDone) * 100)
     : 0;
   const labsDone = state.labsDone.filter((id) => LAB_IDS.has(id)).length;
-  const done = lessonsDone + quizDone + labsDone;
+  // Un quiz échoué ne compte pas : 100 % signifie « programme validé ».
+  const done = lessonsDone + quizPassed + labsDone;
   const overall = lessonsTotal + quizTotal + LABS_TOTAL;
   return {
     lessonsTotal,

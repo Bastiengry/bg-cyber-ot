@@ -12,7 +12,7 @@ Oldsmar).
 
 ## Contenu
 
-- **19 modules de cours** (60 leçons) en français : fondamentaux IT/OT, protocoles industriels
+- **32 modules de cours** (101 leçons) en français : fondamentaux IT/OT, protocoles industriels
   (Modbus, DNP3, S7comm, OPC UA), attaques marquantes, architecture sécurisée, durcissement,
   détection et réponse, référentiels (IEC 62443, NIS2, ATT&CK for ICS), plus des modules
   approfondis **Modbus/TCP**, **sécurité OPC UA**, **mise en œuvre IEC 62443**, **S7comm et
@@ -21,8 +21,14 @@ Oldsmar).
   **Cyber Resilience Act (CRA)** appliqué à l'OT, l'**analyse de risque** (CyberPHA, IEC 62443-3-2,
   EBIOS RM), la **gestion des vulnérabilités** (avis ICS, KEV, EPSS, SSVC, patch management) et les
   **menaces récentes** (Industroyer2, Pipedream, CyberAv3ngers, FrostyGoop, Volt Typhoon).
-- **Quiz de validation** (97 questions aux options mélangées, corrigé commenté, objectif 80 %).
-- **14 ateliers pratiques** :
+  Modules techniques : **réseaux et analyse de trames**, **programmation sûre des automates**,
+  **sûreté fonctionnelle**, **EtherNet/IP et CIP**, **IEC 61850**, **virtualisation, cloud et 5G**.
+  Modules métier : **investigation numérique**, **ingénierie de détection**, **audit et test
+  d'intrusion**, **menaces 2025-2026**, **cadre français** (loi Résilience, classes ANSSI),
+  **conduite de projet**, **métiers, certifications et entretiens**.
+- **Glossaire** OT avec recherche (onglets Cours et Menu).
+- **Quiz de validation** (167 questions aux options mélangées, corrigé commenté, objectif 80 %).
+- **23 ateliers pratiques** :
   - **Console Modbus sous attaque** : simulation d'un PLC en Modbus/TCP — inventaire, baseline,
     détection d'une écriture FC6 non autorisée, réponse (restauration de la valeur altérée + blocage de l'intrus).
   - **Pivot IT → OT (attaque + défense)** : rejouez la façon dont un poste bureautique compromis
@@ -52,7 +58,7 @@ d'authentification, injection de commandes, dégivrage forcé sans limite — pu
   - **Zonage Purdue** : replacer les actifs d'une usine dans les bons niveaux (0-1, 2, 3, 3.5, 4-5).
   - **Triton : désarmer le système qui sauve (attaque + défense)** : rejouez l'attaque de 2017 contre
     un SIS Triconex — compromission du poste d'ingénierie, implant sur le contrôleur de sécurité,
-    crash du processus TsHi qui a révélé l'affaire — puis construisez l'architecture cyber-safety
+    arrêts de sécurité inexpliqués qui ont révélé l'affaire — puis construisez l'architecture cyber-safety
     (séparation DCS/SIS, surveillance des sessions TriStation).
   - **S7comm : STOP sans mot de passe (attaque + défense)** : cartographiez un S7-1500 (port 102),
     lisez ses DB sans identifiants, rejouez un arrêt CPU non authentifié — puis fermez les portes :
@@ -66,6 +72,15 @@ d'authentification, injection de commandes, dégivrage forcé sans limite — pu
     IDS OT puis durcissement IEC 62351, liste blanche des maîtres et reprise manuelle.
   - **Priorisation de vulnérabilités (noté)** : 8 vulnérabilités dans leur contexte d'usine — corriger
     en urgence, appliquer une mesure compensatoire ou planifier (exposition, KEV, impact procédé).
+  - **OPC UA : certificat ou mot de passe ? (noté)** : quel verrou agit, avec KEPServerEX comme exemple.
+  - **Analyse de trames (noté)** : 10 trames Modbus, S7, GOOSE, IEC 104 et CIP à décoder.
+  - **Télémaintenance sous contrôle** : recensement, exposition, architecture, intervention, intrusion.
+  - **Analyse de risque d'une usine d'eau** : EBIOS RM et classification ANSSI v2.
+  - **Clinique connectée** : priorités BACnet, broker MQTT, alarme indépendante.
+  - **Enquête PLC-04** : préservation, comparaison de programme, chronologie en UTC.
+  - **Analyste SOC OT (noté)** : emplacement de sonde, règles, qualification d'alertes.
+  - **Auditer une verrerie** : autorisation, observation, preuve sur maquette, restitution.
+  - **Simulation d'entretien (noté)** : 10 questions de recruteur.
 - **Progression persistée** localement (AsyncStorage) : leçons lues, meilleurs scores, ateliers
   terminés.
 - **Export du cours** : téléchargez le cours complet (ou un seul module) en PDF ou en document
@@ -100,8 +115,6 @@ ou via le cloud (nécessite un compte Expo, quota mensuel limité sur l'offre gr
 npx eas-cli build -p android --profile preview
 ```
 
-Un APK signé pré-compilé est disponible dans [`apk/`](./apk).
-
 ## Vérifications
 
 ```bash
@@ -112,7 +125,7 @@ npm test           # tests unitaires (jest-expo)
 
 ## Tests
 
-L'application embarque une suite de tests unitaires et d'intégration (jest + jest-expo, 197 tests dans 16 suites) :
+L'application embarque une suite de tests unitaires et d'intégration (jest + jest-expo, 301 tests dans 22 suites) :
 
 - **Intégrité des données** — modules de cours, questions de quiz, registre des ateliers et jeux de données (ids uniques, niveaux/réponses valides, chaque module couvert).
 - **Export** — génération HTML/PDF/Word : sommaire, ancres, sauts de page, export par module, mocks de partage.
@@ -120,6 +133,8 @@ L'application embarque une suite de tests unitaires et d'intégration (jest + je
 - **Kit UI** — Title, Pill, ProgressBar, PrimaryButton, Card, Screen.
 - **Ateliers** — moteur ChoiceLab (mélange des choix, réponses erronées, terminal de commandes, animation USB) et parcours complets de tous les ateliers ; cohérence objectifs/étapes de chaque scénario.
 - **Non-régression** — double appui (quiz, ateliers), fin d'atelier prématurée, styles du quiz, nom de fichier d'export, carte de reprise du tableau de bord.
+- **Navigation** — vraies routes Expo Router : barre d'onglets visible sur tous les écrans, piles Cours et Ateliers, retours.
+- **Qualité du contenu** — aucun point clé dupliqué, ordre et sens des ACL Cisco, faits et coquilles corrigés.
 - **Intégration** (`__tests__/integration/`) — parcours complets sur les vrais écrans et le vrai ProgressProvider : leçons → quiz → tableau de bord après redémarrage, atelier noté persistant, stockage corrompu ou obsolète, export PDF/Word.
 
 Lancer avec `npm test` (ajouter `-- --coverage` pour un rapport de couverture, ~99 % de lignes).
@@ -134,7 +149,7 @@ Lancer avec `npm test` (ajouter `-- --coverage` pour un rapport de couverture, ~
 
 ```
 src/
-  app/            # routes expo-router (tabs, module, quiz, lab)
+  app/            # routes expo-router : (tabs) = Accueil, (cours), (ateliers), Menu
   components/     # UI kit maison
   constants/      # thème
   data/           # cours, quiz, données des ateliers

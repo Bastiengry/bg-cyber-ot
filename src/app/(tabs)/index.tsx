@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
 import { Text, View, StyleSheet } from 'react-native';
 import { Colors, Spacing } from '@/constants/theme';
-import { Card, Pill, PrimaryButton, ProgressBar, Screen, Title } from '@/components/ui';
+import { Card, ProgressBar, Screen, Title } from '@/components/ui';
 import { COURSE_MODULES } from '@/data/courses';
 import { LABS } from '@/data/labs-registry';
 import { isPassingScore, useProgress } from '@/lib/progress';
 
 /**
  * Tableau de bord (onglet Accueil) : progression globale, reprise du
- * parcours là où l'apprenant s'est arrêté et accès direct aux ateliers.
+ * parcours là où l'apprenant s'est arrêté (cours puis atelier). Les listes
+ * complètes sont dans les onglets Cours et Ateliers.
  */
 export default function Home() {
   const { totals, isLabDone, isLessonDone, state } = useProgress();
@@ -20,6 +21,8 @@ export default function Home() {
     ? undefined
     : COURSE_MODULES.find((m) => !isPassingScore(state.quizScores[m.id]));
   const doneInNext = unreadModule ? unreadModule.lessons.filter((l) => isLessonDone(l.id)).length : 0;
+
+  const nextLab = LABS.find((l) => !isLabDone(l.id));
 
   return (
     <Screen indicator>
@@ -38,10 +41,10 @@ export default function Home() {
         </View>
       </Card>
 
-      <PrimaryButton label="📚 Tous les cours" onPress={() => router.push('/cours')} />
-
+      <Text style={[styles.section, { marginTop: 0 }]}>Reprendre</Text>
+      <View style={styles.list}>
       {unreadModule ? (
-        <Card onPress={() => router.push({ pathname: '/module/[id]', params: { id: unreadModule.id } })}>
+        <Card onPress={() => router.push({ pathname: '/module/[id]', params: { id: unreadModule.id } }, { withAnchor: true })}>
           <View style={styles.row}>
             <Text style={styles.emoji}>{unreadModule.emoji}</Text>
             <View style={{ flex: 1 }}>
@@ -54,7 +57,7 @@ export default function Home() {
           </View>
         </Card>
       ) : quizModule ? (
-        <Card onPress={() => router.push({ pathname: '/quiz/[id]', params: { id: quizModule.id } })}>
+        <Card onPress={() => router.push({ pathname: '/quiz/[id]', params: { id: quizModule.id } }, { withAnchor: true })}>
           <View style={styles.row}>
             <Text style={styles.emoji}>{quizModule.emoji}</Text>
             <View style={{ flex: 1 }}>
@@ -71,39 +74,24 @@ export default function Home() {
         </Card>
       )}
 
-      <Text style={styles.section}>Tous les cours</Text>
-      {COURSE_MODULES.map((mod) => {
-        const doneCount = mod.lessons.filter((l) => isLessonDone(l.id)).length;
-        const quizPassed = isPassingScore(state.quizScores[mod.id]);
-        return (
-          <Card
-            key={mod.id}
-            onPress={() => router.push({ pathname: '/module/[id]', params: { id: mod.id } })}
-          >
-            <View style={styles.row}>
-              <Text style={styles.emoji}>{mod.emoji}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.cardTitle}>{mod.title}</Text>
-                <Text style={styles.cardSub}>
-                  {doneCount}/{mod.lessons.length} leçons · {quizPassed ? 'quiz ✅ validé' : 'quiz à faire'}
-                </Text>
-              </View>
-              <Text style={styles.chevron}>→</Text>
+      {nextLab ? (
+        <Card onPress={() => router.push({ pathname: '/lab/[id]', params: { id: nextLab.id } }, { withAnchor: true })}>
+          <View style={styles.row}>
+            <Text style={styles.emoji}>{nextLab.emoji}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.cardTitle}>Prochain atelier : {nextLab.title}</Text>
+              <Text style={styles.cardSub}>{nextLab.subtitle}</Text>
             </View>
-          </Card>
-        );
-      })}
-
-      <Text style={styles.section}>Ateliers du moment</Text>
-      {LABS.map((lab) => {
-        const done = isLabDone(lab.id);
-        return (
-          <Card key={lab.id} onPress={() => router.push({ pathname: '/lab/[id]', params: { id: lab.id } })}>
-            <Text style={styles.cardTitle}>{lab.emoji} {lab.title}</Text>
-            <Pill label={done ? 'Terminé' : lab.tag} tone={done ? 'accent' : 'amber'} />
-          </Card>
-        );
-      })}
+            <Text style={styles.chevron}>→</Text>
+          </View>
+        </Card>
+      ) : (
+        <Card style={{ borderColor: Colors.accent }}>
+          <Text style={styles.cardTitle}>🏅 Tous les ateliers sont terminés</Text>
+          <Text style={styles.cardSub}>Vous pouvez les rejouer depuis l’onglet Ateliers.</Text>
+        </Card>
+      )}
+      </View>
 
       <Text style={styles.section}>Comment progresser</Text>
       <Card style={{ opacity: 0.9 }}>
@@ -171,6 +159,9 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     marginTop: Spacing.xl,
     marginBottom: Spacing.md,
+  },
+  list: {
+    gap: Spacing.md,
   },
   row: {
     flexDirection: 'row',

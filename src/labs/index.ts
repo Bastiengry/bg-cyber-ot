@@ -14,6 +14,15 @@ import S7CommLab from '@/labs/s7comm-lab';
 import RansomwareLab from '@/labs/ransomware-lab';
 import Iec104Lab from '@/labs/iec104-lab';
 import VulnsLab from '@/labs/vulns-lab';
+import KepserverLab from '@/labs/kepserver-lab';
+import TramesLab from '@/labs/trames-lab';
+import TelemaintenanceLab from '@/labs/telemaintenance-lab';
+import RisqueLab from '@/labs/risque-lab';
+import BatimentLab from '@/labs/batiment-lab';
+import ForensiqueLab from '@/labs/forensique-lab';
+import DetectionLab from '@/labs/detection-lab';
+import AuditLab from '@/labs/audit-lab';
+import EntretienLab from '@/labs/entretien-lab';
 
 /** Atelier scénarisé : se termine sans score. */
 export type ScenarioLabEntry = { kind: 'scenario'; Component: ComponentType<{ onCompleted: () => void }> };
@@ -37,6 +46,15 @@ export const LAB_COMPONENTS: Record<string, LabEntry> = {
   ransomware: { kind: 'scenario', Component: RansomwareLab },
   iec104: { kind: 'scenario', Component: Iec104Lab },
   vulns: { kind: 'scored', Component: VulnsLab },
+  kepserver: { kind: 'scored', Component: KepserverLab },
+  trames: { kind: 'scored', Component: TramesLab },
+  telemaintenance: { kind: 'scenario', Component: TelemaintenanceLab },
+  risque: { kind: 'scenario', Component: RisqueLab },
+  batiment: { kind: 'scenario', Component: BatimentLab },
+  forensique: { kind: 'scenario', Component: ForensiqueLab },
+  detection: { kind: 'scored', Component: DetectionLab },
+  audit: { kind: 'scenario', Component: AuditLab },
+  entretien: { kind: 'scored', Component: EntretienLab },
 };
 
 /**

@@ -13,7 +13,7 @@ MITRE ATT&CK for ICS and real incidents (Stuxnet, Industroyer, TRITON, Oldsmar).
 
 ## Content
 
-- **19 course modules** (60 lessons, in French): IT/OT fundamentals, industrial protocols
+- **32 course modules** (101 lessons, in French): IT/OT fundamentals, industrial protocols
   (Modbus, DNP3, S7comm, OPC UA), landmark attacks, secure architecture, hardening,
   detection & response, standards (IEC 62443, NIS2, ATT&CK for ICS), plus deep dives on
   **Modbus/TCP**, **OPC UA security**, **IEC 62443** implementation, **S7comm & PROFINET**,
@@ -22,8 +22,13 @@ MITRE ATT&CK for ICS and real incidents (Stuxnet, Industroyer, TRITON, Oldsmar).
   **risk assessment** (CyberPHA, IEC 62443-3-2, EBIOS RM), **vulnerability management** (ICS advisories,
   KEV, EPSS, SSVC, patching) and **recent threats** (Industroyer2, Pipedream, CyberAv3ngers,
   FrostyGoop, Volt Typhoon).
-- **Validation quizzes** (97 questions with shuffled options, explained answers, target score 80%).
-- **14 hands-on labs**:
+  Technical modules: **networks & packet analysis**, **secure PLC programming**, **functional safety**,
+  **EtherNet/IP & CIP**, **IEC 61850**, **virtualisation, cloud & 5G**. Professional modules:
+  **OT forensics**, **detection engineering**, **audit & pentest**, **2025-2026 threats**, **French
+  framework** (Résilience act, ANSSI classes), **project delivery**, **careers, certifications & interviews**.
+- **OT glossary** with search (Courses and Menu tabs).
+- **Validation quizzes** (167 questions with shuffled options, explained answers, target score 80%).
+- **23 hands-on labs**:
   - **Modbus console under attack**: simulation of a PLC over Modbus/TCP — asset inventory,
     baseline, detection of an unauthorized FC6 write, incident response (restore the tampered value + block the intruder).
   - **IT → OT pivot (attack + defense)**: replay how a phished workstation pivots to the process
@@ -49,8 +54,8 @@ MITRE ATT&CK for ICS and real incidents (Stuxnet, Industroyer, TRITON, Oldsmar).
     24 h / 72 h / 14-day reporting of an exploited flaw, substantial modification by an integrator.
   - **Purdue zoning**: place factory assets in the right levels (0-1, 2, 3, 3.5, 4-5).
   - **Triton: disarming the system that saves (attack + defense)**: replay the 2017 attack on a
-    Triconex SIS — engineering workstation compromise, implant on the safety controller, the TsHi
-    process crashes that exposed the plot — then design the cyber-safety architecture
+    Triconex SIS — engineering workstation compromise, implant on the safety controller, the unexplained
+    safety shutdowns that exposed the plot — then design the cyber-safety architecture
     (DCS/SIS separation, TriStation session monitoring).
   - **S7comm: STOP without a password (attack + defense)**: map an S7-1500 (port 102), read its DBs
     unauthenticated, replay an unauthenticated CPU stop — then close the doors: TIA Portal protection
@@ -64,7 +69,17 @@ MITRE ATT&CK for ICS and real incidents (Stuxnet, Industroyer, TRITON, Oldsmar).
     IEC 62351 hardening, master allowlisting and manual recovery.
   - **Vulnerability prioritisation (scored)**: 8 vulnerabilities in a plant context — patch urgently,
     apply a compensating control, or schedule (exposure, KEV, process impact).
+  - **OPC UA: certificate or password? (scored)**: which lock applies, with KEPServerEX as an example.
+  - **Packet analysis (scored)**: decode 10 Modbus, S7, GOOSE, IEC 104 and CIP frames.
+  - **Remote maintenance under control**: inventory, exposure, architecture, intervention, intrusion.
+  - **Water plant risk assessment**: EBIOS RM and ANSSI v2 classification.
+  - **Connected clinic**: BACnet priorities, MQTT broker, independent alarm.
+  - **PLC-04 investigation**: evidence preservation, program comparison, UTC timeline.
+  - **OT SOC analyst (scored)**: sensor placement, rules, alert triage.
+  - **Auditing a glassworks**: authorisation, observation, proof on a test bench, reporting.
+  - **Mock interview (scored)**: 10 recruiter questions.
 - **Progress persistence** (AsyncStorage): lessons read, best quiz scores, labs completed.
+- **Bottom tab bar**: Home, Courses, Labs and Menu (app version), visible on every screen.
 - **Course export**: download the full course (or a single module) as a PDF or a Word-compatible document directly from the app (Courses tab and module screens).
 
 ## Getting started
@@ -96,8 +111,6 @@ or via the cloud (requires an Expo account, free tier has a monthly quota):
 npx eas-cli build -p android --profile preview
 ```
 
-A prebuilt signed APK is available in [`apk/`](./apk).
-
 ## Checks
 
 ```bash
@@ -108,7 +121,7 @@ npm test           # unit tests (jest-expo)
 
 ## Tests
 
-The app ships with a unit and integration test suite (jest + jest-expo, 197 tests across 16 suites):
+The app ships with a unit and integration test suite (jest + jest-expo, 301 tests across 22 suites):
 
 - **Data integrity** — course modules, quiz questions, lab registry and lab datasets (unique ids, valid levels/answers, every module covered).
 - **Export** — HTML/PDF/Word generation: table of contents, anchors, page breaks, per-module export, file sharing mocks.
@@ -116,6 +129,8 @@ The app ships with a unit and integration test suite (jest + jest-expo, 197 test
 - **UI kit** — Title, Pill, ProgressBar, PrimaryButton, Card, Screen.
 - **Labs** — ChoiceLab engine (shuffle, wrong answers, command terminal, USB animation) plus full playthroughs of every lab; objectives/phases consistency for each scenario.
 - **Regressions** — double taps (quiz, labs), premature lab completion, quiz styles, export file name, dashboard resume card.
+- **Navigation** — the real Expo Router routes: bottom tab bar visible on every screen, Courses and Labs stacks, back navigation.
+- **Content quality** — no duplicated key points, Cisco ACL order and direction, corrected facts and typos.
 - **Integration** (`__tests__/integration/`) — end-to-end journeys on the real screens and ProgressProvider: lessons → quiz → dashboard after restart, persisted scored lab, corrupted or stale storage, PDF/Word export.
 
 Run `npm test` (add `-- --coverage` for a coverage report, ~99 % lines).
@@ -130,7 +145,7 @@ Run `npm test` (add `-- --coverage` for a coverage report, ~99 % lines).
 
 ```
 src/
-  app/            # expo-router routes (tabs, module, quiz, lab)
+  app/            # expo-router routes: (tabs) = Home, (cours), (ateliers), Menu
   components/     # in-house UI kit
   constants/      # theme
   data/           # courses, quizzes, lab datasets

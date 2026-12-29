@@ -202,7 +202,7 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
 
       <Card>
         <Text style={styles.sectionTitle}>PLC_P101 — 10.42.1.101:502</Text>
-        <Text style={styles.tableHead}>REGISTRES D’ENTRÉE / TÉNUE (FC3)</Text>
+        <Text style={styles.tableHead}>REGISTRES DE MAINTIEN (FC3)</Text>
         {REGISTERS.map((r, i) => (
           <View key={r.addr} style={styles.tableRow}>
             <Text style={styles.mono}>{r.addr}</Text>

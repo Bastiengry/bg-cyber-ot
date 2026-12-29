@@ -24,8 +24,8 @@ import { exportFileName } from '@/lib/export';
 import { shuffle, shuffledIndices } from '@/lib/random';
 import { ProgressProvider, STORAGE_KEY } from '@/lib/progress';
 import Home from '@/app/(tabs)/index';
-import Cours from '@/app/(tabs)/cours';
-import QuizScreen from '@/app/quiz/[id]';
+import Cours from '@/app/(tabs)/(cours)/cours';
+import QuizScreen from '@/app/(tabs)/(cours)/quiz/[id]';
 import { buttonLabel, pressablesOf, renderUI } from './helpers/render';
 import { flush, press, pressableWithText, screenText } from './integration/helpers';
 
@@ -290,7 +290,7 @@ describe('Tableau de bord — carte de reprise', () => {
     const tree = await openScreen(h(Home));
     expect(screenText(tree)).toContain(`Valider : ${COURSE_MODULES[0].title}`);
     await press(pressableWithText(tree, 'Valider :'));
-    expect(mockedPush).toHaveBeenCalledWith({ pathname: '/quiz/[id]', params: { id: COURSE_MODULES[0].id } });
+    expect(mockedPush).toHaveBeenCalledWith({ pathname: '/quiz/[id]', params: { id: COURSE_MODULES[0].id } }, { withAnchor: true });
   });
 
   it('tout est lu et validé : affiche « Programme terminé » sans carte « Continuer »', async () => {

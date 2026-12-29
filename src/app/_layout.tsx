@@ -27,7 +27,7 @@ const navTheme = {
 
 /**
  * Mise en page racine : fournit la progression, le thème sombre et la pile de
- * navigation (onglets, module, quiz, atelier).
+ * navigation. Module, quiz et atelier vivent dans la pile de leur onglet.
  */
 export default function RootLayout() {
   useLayoutEffect(() => {
@@ -39,18 +39,9 @@ export default function RootLayout() {
       <ThemeProvider value={navTheme as unknown as typeof DarkTheme}>
         <StatusBar style="light" />
         <Stack
-          screenOptions={{
-            headerStyle: { backgroundColor: Colors.background },
-            headerTintColor: Colors.text,
-            headerTitleStyle: { fontWeight: '700' },
-            headerShadowVisible: false,
-            contentStyle: { backgroundColor: Colors.background },
-          }}
+          screenOptions={{ headerShown: false, contentStyle: { backgroundColor: Colors.background } }}
         >
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="module/[id]" options={{ title: 'Module', headerBackTitle: 'Retour' }} />
-          <Stack.Screen name="quiz/[id]" options={{ title: 'Quiz', headerBackTitle: 'Retour' }} />
-          <Stack.Screen name="lab/[id]" options={{ title: 'Atelier', headerBackTitle: 'Retour' }} />
+          <Stack.Screen name="(tabs)" />
         </Stack>
       </ThemeProvider>
     </ProgressProvider>

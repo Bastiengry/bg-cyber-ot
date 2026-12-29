@@ -1,54 +1,55 @@
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
-import { Colors, Spacing } from '@/constants/theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { TabIcon } from '@/components/tab-icon';
+import { headerOptions } from '@/constants/navigation';
+import { Colors } from '@/constants/theme';
 
-const ICONS: Record<string, string> = {
-  index: '⌂',
-  cours: '📚',
-  ateliers: '🧪',
-};
+/** Hauteur utile de la barre d'onglets, hors zone système. */
+const TAB_BAR_HEIGHT = 58;
 
-/** Icône (emoji) d'un onglet, atténuée quand l'onglet est inactif. */
-function TabIcon({ name, focused }: { name: string; focused: boolean }) {
-  return (
-    <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.45 }}>
-      {ICONS[name] ?? '•'}
-    </Text>
-  );
-}
-
-/** Navigateur à onglets : Accueil, Cours, Ateliers. */
+/**
+ * Barre d'onglets : Accueil, Cours, Ateliers, Menu. Cours et Ateliers ont
+ * chacun leur pile de navigation, si bien que la barre reste visible dans un
+ * module, un quiz ou un atelier.
+ */
 export default function TabsLayout() {
+  // La hauteur étant imposée, l'encart système (barre de gestes ou boutons
+  // Android) doit être ajouté : sinon il recouvre les onglets.
+  const { bottom } = useSafeAreaInsets();
+
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: Colors.background },
-        headerTintColor: Colors.text,
-        headerTitleStyle: { fontWeight: '800' },
-        headerShadowVisible: false,
+        ...headerOptions,
         tabBarStyle: {
           backgroundColor: Colors.card,
           borderTopColor: Colors.border,
-          height: 62,
-          paddingBottom: Spacing.sm,
-          paddingTop: Spacing.sm,
+          height: TAB_BAR_HEIGHT + bottom,
+          paddingBottom: bottom,
+          paddingTop: 4,
         },
-        tabBarActiveTintColor: Colors.accent,
+        tabBarLabelPosition: 'below-icon',
+        tabBarHideOnKeyboard: true,
+        tabBarActiveTintColor: Colors.text,
         tabBarInactiveTintColor: Colors.muted,
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
       }}
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'BG Cyber OT', tabBarLabel: 'Accueil', tabBarIcon: ({ focused }) => <TabIcon name="index" focused={focused} /> }}
+        options={{ title: 'BG Cyber OT', tabBarLabel: 'Accueil', tabBarIcon: (p) => <TabIcon name="accueil" {...p} /> }}
       />
       <Tabs.Screen
-        name="cours"
-        options={{ title: 'Cours', tabBarLabel: 'Cours', tabBarIcon: ({ focused }) => <TabIcon name="cours" focused={focused} /> }}
+        name="(cours)"
+        options={{ title: 'Cours', headerShown: false, tabBarIcon: (p) => <TabIcon name="cours" {...p} /> }}
       />
       <Tabs.Screen
-        name="ateliers"
-        options={{ title: 'Ateliers pratiques', tabBarLabel: 'Ateliers', tabBarIcon: ({ focused }) => <TabIcon name="ateliers" focused={focused} /> }}
+        name="(ateliers)"
+        options={{ title: 'Ateliers', headerShown: false, tabBarIcon: (p) => <TabIcon name="ateliers" {...p} /> }}
+      />
+      <Tabs.Screen
+        name="menu"
+        options={{ title: 'Menu', tabBarIcon: (p) => <TabIcon name="menu" {...p} /> }}
       />
     </Tabs>
   );

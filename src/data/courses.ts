@@ -1,3 +1,6 @@
+import { PROFESSIONAL_MODULES } from './courses-metier';
+import { TECHNICAL_MODULES } from './courses-technique';
+
 /** Leçon : paragraphes à lire puis points clés « À retenir ». */
 export type Lesson = {
   id: string;
@@ -17,8 +20,7 @@ export type CourseModule = {
   lessons: Lesson[];
 };
 
-/** Programme de formation, dans l'ordre pédagogique. */
-export const COURSE_MODULES: CourseModule[] = [
+const CORE_MODULES: CourseModule[] = [
   {
     id: 'fondamentaux-ot',
     title: 'Fondamentaux des environnements OT',
@@ -31,7 +33,7 @@ export const COURSE_MODULES: CourseModule[] = [
         title: 'IT vs OT : deux mondes, deux priorités',
         duration: '8 min',
         body: [
-          'L\u2019OT (Operational Technology) désigne l\u2019ensemble des systèmes qui pilotent le monde physique : automates (PLC/RTU), SCADA, IHM, vaisseaux de mesure. L\u2019IT protège les données ; l\u2019OT protège des procédés dont un dysfonctionnement peut casser une machine, couper une eau potable, voire blesser des personnes.',
+          'L\u2019OT (Operational Technology) désigne l\u2019ensemble des systèmes qui pilotent le monde physique : automates (PLC/RTU), SCADA, IHM, instruments de mesure. L\u2019IT protège les données ; l\u2019OT protège des procédés dont un dysfonctionnement peut casser une machine, couper l’eau potable, voire blesser des personnes.',
           'Cette différence inverse la triade classique de la sécurité. En IT, on raisonne CIA : confidentialité, intégrité, disponibilité. En OT, l\u2019ordre devient AIC : d\u2019abord la disponibilité et la sûreté de fonctionnement, puis l\u2019intégrité des commandes, et enfin la confidentialité. Un chiffrement qui retarde une commande de soupape de 40 ms est un échec, pas une victoire.',
           'Conséquence pratique : impossible d\u2019arrêter un four verrier pour patcher un serveur Windows 2012 ; un redémarrage peut coûter des centaines de milliers d\u2019euros et des semaines de remise en qualité. Toute la discipline de la cyber-OT consiste à sécuriser sans casser l\u2019exploitation : fenêtres d\u2019arrêt planifiées, bascules en mode manuel, environnement de test.',
           'Dernier point souvent sous-estimé : la durée de vie. Un SI bureautique se renouvelle en 3 à 5 ans ; une cuve, un automate ou une IHM reste en service 20 ou 30 ans. Vous serez forcément amenés à protéger des machines conçues avant que la cybersécurité n\u2019existe.',
@@ -64,7 +66,7 @@ export const COURSE_MODULES: CourseModule[] = [
         title: 'Temps réel, safety et cyber-sécurité',
         duration: '7 min',
         body: [
-          'Un automate est déterministe : il répond en millisecondes. Beaucoup de protocoles OT n\u2019ont donc ni chiffrement ni retransmission type TCP complexe ; on privilégie la latence contrôlée. Ajouter un pare-feu applicatif profond au milieu d\u2019une boucle de régulation peut la désynchroniser : ça place ses filtres avec mesure, sur les flux inter-zones, pas entre un capteur et son automate.',
+          'Un automate est déterministe : il répond en millisecondes. Beaucoup de protocoles OT n\u2019ont donc ni chiffrement ni retransmission type TCP complexe ; on privilégie la latence contrôlée. Ajouter un pare-feu applicatif profond au milieu d\u2019une boucle de régulation peut la désynchroniser  : on place ses filtres avec mesure, sur les flux inter-zones, pas entre un capteur et son automate.',
           'La sécurité fonctionnelle (safety) est un domaine distinct mais connexe : arrêts d\u2019urgence, soupapes de sécurité, SIS (Safety Instrumented System) certifiés SIL selon l\u2019IEC 61511. La cyber-sécurité doit préserver la safety : c\u2019est exactement la leçon de TRITON, qui a visé des contrôleurs de sécurité pour les rendre muets avant une attaque du procédé.',
           'Retenez aussi le concept de mode manuel et de mode dégradé : en cas d\u2019incident cyber, les équipes doivent pouvoir revenir à un pilotage local, hors réseau. Ça se prépare et se répète, comme un exercice incendie.',
         ],
@@ -103,10 +105,10 @@ export const COURSE_MODULES: CourseModule[] = [
         title: 'DNP3, S7comm et EtherNet/IP',
         duration: '9 min',
         body: [
-          'DNP3 est le standard des utilities (électricité, eau). Plus riche que Modbus : horodatage des événements, file d\u2019attente, contre-appels. Il prévoit une sécurisation optionnelle (DNP3-SA, chiffrement et authentification), encore rarement déployée dans les réseaux réels.',
-          'S7comm est le protocole propriétaire de Siemens (port TCP 102). Il permet, outre la lecture/écriture de variables, le téléchargement de programmes et de blocs de données (DB). Industroyer en 2016 a justement utilisé S7comm pour arrêter des disjoncteurs en Ukraine : le protocole n\u2019a pas été « cassé », il a été employé normalement depuis un PC déjà compromis.',
+          'DNP3 est le standard des utilities (électricité, eau). Plus riche que Modbus : horodatage des événements, file d\u2019attente, contre-appels. Il prévoit une sécurisation optionnelle (DNP3-SA : authentification des commandes, sans chiffrement), encore rarement déployée dans les réseaux réels.',
+          'S7comm est le protocole propriétaire de Siemens (port TCP 102). Il permet, outre la lecture/écriture de variables, le téléchargement de programmes et de blocs de données (DB). C’est ce canal que Stuxnet a détourné pour injecter ses blocs dans des S7-300 et S7-400 : le protocole n’a pas été « cassé », il a été employé normalement depuis un poste d’ingénierie déjà compromis.',
           'EtherNet/IP (Rockwell, ports 44818 et 2222) et PROFINET dominent les usines. CIP, la couche applicative, embarque une authentification optionnelle (CIP Security) : encore une fois, standard prévu, déploiement rare.',
-        'Le pattern à retenir : les protocoles modernes offrent des mécanismes de sécurité, mais la base installée — des années de fenêtres de maintenance manquées — les explique très rarement actifs. En audit, « le protocole le supporte » n\u2019est pas, en soi, une conclusion.',
+        'Le pattern à retenir : les protocoles modernes offrent des mécanismes de sécurité, mais la base installée — des années de fenêtres de maintenance manquées — les a très rarement activés. En audit, « le protocole le supporte » n\u2019est pas, en soi, une conclusion.',
         ],
         keyPoints: [
           'DNP3 : utilities, événements horodatés, sécurisation optionnelle rarement active.',
@@ -158,7 +160,7 @@ export const COURSE_MODULES: CourseModule[] = [
         title: 'Industroyer (2016) : le kill switch du réseau électrique',
         duration: '8 min',
         body: [
-          'Le 23 décembre 2016, des sous-stations ukrainiennes perdent le contrôle de leurs disjoncteurs. Le malware Industroyer (CrashOverride) implémente nativement IEC 101, IEC 104, IEC 61850 et OPC UA — les protocoles électriques standards. Il envoie des commandes d\u2019ouverture, puis s\u2019efface et brouille l\u2019infrastructure.',
+          'Le 17 décembre 2016, un poste de transport électrique au nord de Kiev perd le contrôle de ses disjoncteurs : une partie de la capitale est privée de courant pendant environ une heure. Le malware Industroyer (CrashOverride) implémente nativement IEC 101, IEC 104, IEC 61850 et OPC DA — les protocoles électriques standards. Il envoie des commandes d\u2019ouverture, puis s\u2019efface et brouille l\u2019infrastructure.',
           'Point décisif : contrairement à Stuxnet, Industroyer n\u2019est pas spécifique à un site. C\u2019est un cadre réutilisable : donner la bonne adresse IEC 104 à un nouveau malware et il s\u2019adapte. La défense passe par le filtrage inter-zones (seuls les SCADA désignés parlent aux RTU), l\u2019alerte sur des commandes d\u2019ouverture hors horaires de maintenance, et surtout la maîtrise des accès distants.',
           'Le retour d\u2019expérience ukrainien (2015 et 2016) montre aussi la chaîne complète : phishing → vol de mots de passe → VPN d\u2019accès distant compromis → traversée de la DMZ → commandes. Chaque maillon isolé était corrigeable.',
         ],
@@ -197,7 +199,7 @@ export const COURSE_MODULES: CourseModule[] = [
         title: 'Le modèle de Purdue et la segmentation',
         duration: '9 min',
         body: [
-          'Le modèle de Purdue (référence IEC 62443-3-3 via les niveaux 0 à 5) structure un site industriel en étages cloisonnés : niveau 0/1 (procédé et automates), niveau 2 (supervision), niveau 3 (exploitation : historian, MES, domaine AD industriel), puis la DMZ industrielle (niveau 3.5) et enfin IT (niveaux 4/5).',
+          'Le modèle de Purdue (repris par le modèle de référence de l’IEC 62443-1-1, niveaux 0 à 5) structure un site industriel en étages cloisonnés : niveau 0/1 (procédé et automates), niveau 2 (supervision), niveau 3 (exploitation : historian, MES, domaine AD industriel), puis la DMZ industrielle (niveau 3.5) et enfin IT (niveaux 4/5).',
           'Chaque passage entre niveaux traverse un point de contrôle unique : pare-feu. Le flux est toujours explicite : un SCADA parle à ses automates, pas l\u2019inverse ; l\u2019historian collecte, mais ne commande pas. En audit, la première question est « qui parle à qui, sur quel port, dans quel sens ? ». Si personne ne le sait, c\u2019est un plan d\u2019action instantané.',
           'La segmentation ne s\u2019arrête pas au pare-feu : VLANs par cellule de production, routes inter-VLAN interdites par défaut, pas d\u2019interface directe entre les postes opérateurs et Internet. Un attaquant qui gagne un poste bureautique doit buter sur une frontière marquée et journalisée.',
         ],
@@ -337,9 +339,9 @@ export const COURSE_MODULES: CourseModule[] = [
           'Enfin, la confrontation : un jeu de rôle (tabletop) simple avec les opérateurs révèle, en deux heures, tous les trous de l\u2019organisation. C\u2019est l\u2019exercice au meilleur ROI de toute la discipline.',
         ],
         keyPoints: [
-          'Constater et éradiquer les comptes défaut/usine et le tout-partagé.',
-          'Activer les protections natives des automates (authentification, protection des blocs).',
-          'Les PC de maintenance sont un vecteur d\u2019attaque majeur : les encadrer.',
+          'Ne pas tout couper par défaut : isoler de façon ciblée, avec l’exploitant.',
+          'Un playbook = déclencheur, rôles, gestes immédiats, preuves à préserver, critères de sortie.',
+          'Tester chaque année : un tabletop de deux heures révèle les trous d’organisation.',
         ],
       },
       {
@@ -372,13 +374,13 @@ export const COURSE_MODULES: CourseModule[] = [
         duration: '8 min',
         body: [
           'L\u2019IEC 62443 est LE référentiel international de la cyber-sécurité industrielle. Sa logique en couches : acteurs (propriétaire d\u2019actif, intégrateur, fournisseur), zones et conduits, et des niveaux de sécurité (SL 1 à SL 4) par zone, définis face à des profils d\u2019attaquant (SL2 = attaquant simple à distance, SL3 = attaquant compétent et motivé, SL4 = acteur étatique).',
-          'Ce découpage évite l\u2019imprécision : au lieu de dire « sécurisé », on écrit « la zone supervision atteint SL2, avec ces exigences (FR1-FR10) ». Les exigences fonctionnelles FR (identification, contrôle d\u2019accès, intégrité système…) donnent un vocabulaire commun entre exploitation, intégrateur et DSI.',
+          'Ce découpage évite l\u2019imprécision : au lieu de dire « sécurisé », on écrit « la zone supervision atteint SL2, avec ces exigences (FR1-FR7) ». Les exigences fonctionnelles FR (identification, contrôle d\u2019accès, intégrité système…) donnent un vocabulaire commun entre exploitation, intégrateur et DSI.',
           'En pratique : tout périmètre nouveau (ligne de production, retrofit) s\u2019appuie sur un cahier des charges 62443 avec SL cible par zone. C\u2019est aussi la référence attendue dans les appels d\u2019offres industriels.',
         ],
         keyPoints: [
           'Zones, conduits et Security Levels (SL1-SL4) : vocabulaire universel.',
           'SL cible par zone, face à un profil d\u2019attaquant explicite.',
-          'FR1-FR10 structurent les exigences obtenables auprès des fournisseurs.',
+          'FR1-FR7 structurent les exigences à obtenir auprès des fournisseurs.',
         ],
       },
       {
@@ -401,7 +403,7 @@ export const COURSE_MODULES: CourseModule[] = [
         duration: '6 min',
         body: [
           'La directive NIS2 impose, pour les entités essentielles et importantes (énergie, eau, santé, transport, chimie…), une gestion des risques cyber formalisée : politiques approuvées par la direction, gestion des incidents avec notification sous 24 h (alerte précoce) et 72 h (rapport), gestion de la chaîne d\u2019approvisionnement (fournisseurs de maintenance inclus), et responsabilisation personnelle des dirigeants.',
-          'Pour un exploitant industriel, NIS2 se concrète souvent par : cartographie OT à jour, registre des incidents, plan de réponse testé (les exercices sont exigés), et clauses cyber dans les contrats intégrateurs et de maintenance. La conformité n\u2019est pas la sécurité, mais elle force la structure qui la rend possible.',
+          'Pour un exploitant industriel, NIS2 se concrétise souvent par : cartographie OT à jour, registre des incidents, plan de réponse testé (les exercices sont exigés), et clauses cyber dans les contrats intégrateurs et de maintenance. La conformité n\u2019est pas la sécurité, mais elle force la structure qui la rend possible.',
         ],
         keyPoints: [
           'NIS2 : gouvernance formelle, notification 24 h / 72 h, supply chain.',
@@ -414,7 +416,7 @@ export const COURSE_MODULES: CourseModule[] = [
         title: 'NIS2 : entités, obligations et notification',
         duration: '8 min',
         body: [
-          'NIS2 distingue deux populations : les entités essentielles (EE) et les entités importantes (EI), classées par secteur et par taille. Énergie, eau, santé, transport, chimie, déchets, agroalimentaire, fabrication de produits critiques, mais aussi fournisseurs numériques. En France, la transposition est pilotée avec l\u2019ANSSI comme autorité nationale de cybersécurité. Un site industriel de taille moyenne dans l\u2019énergie, l\u2019eau ou la chimie a de fortes chances d\u2019être concerné.',
+          'NIS2 distingue deux populations : les entités essentielles (EE) et les entités importantes (EI), classées par secteur et par taille. Énergie, eau, santé, transport, chimie, déchets, agroalimentaire, fabrication de produits critiques, mais aussi fournisseurs numériques. En France, la loi n° 2026-1234 du 23 décembre 2026 transpose la directive, avec l\u2019ANSSI comme autorité nationale ; ses décrets d\u2019application restent à paraître (voir le module « Cadre français »). Un site industriel de taille moyenne dans l\u2019énergie, l\u2019eau ou la chimie a de fortes chances d\u2019être concerné.',
           'Les obligations tiennent en deux piliers : d\u2019une part des mesures de gestion des risques proportionnées (analyse de risques, politique de sécurité approuvée par la direction, gestion des incidents, continuité, chaîne d\u2019approvisionnement, sécurité des réseaux et de l\u2019information) ; d\u2019autre part la notification des incidents significatifs à l\u2019autorité nationale (l\u2019ANSSI, via le CERT-FR en France) : alerte précoce sous 24 heures, notification détaillée sous 72 heures, rapport final sous un mois. La direction est personnellement responsable.',
           'Les sanctions sont dissuasives : jusqu\u2019à 10 M€ ou 2 % du chiffre d\u2019affaires mondial pour les entités essentielles (7 M€ ou 1,4 % pour les importantes), plus les audits et injonctions de l\u2019autorité. Concrètement pour un ingénieur OT : tenir la cartographie à jour, documenter les incidents même mineurs, connaître la procédure de notification de son entreprise et participer aux exercices de crise que NIS2 exige des entités essentielles.',
         ],
@@ -456,7 +458,7 @@ export const COURSE_MODULES: CourseModule[] = [
         body: [
           'Modbus/TCP de base n’embarque ni authentification, ni chiffrement, ni contrôle d’intégrité : pas de mot de passe, pas de certificat, pas de compteur anti-rejeu. Quiconque peut ouvrir une session TCP sur le port 502 d’un automate peut lire tous les registres (mémoire vive du procédé) et écrire partout où l’application l’autorise, avec un simple client open source.',
           'Côté attaque, la chaîne est courte : découverte du port 502 (nmap, scripts modbus-discover), lecture massive des registres pour reconstruire le procédé, puis écriture ciblée par FC 6 ou FC 16 — une consigne, un compteur, un bit de défaut. Le rejeu est trivial : les trames ne comportent ni horodatage ni nonce. Le seul garde-fou possible est ailleurs : le réseau et l’application.',
-          'Pour le défenseur, cela fixe la doctrine : le port 502 ne doit jamais être joignable depuis l’IT ni depuis Internet ; la lecture des registres constitue la baseline de référence ; toute écriture Modbus doit être exception, planifiée et traçable. MITRE ATT&CK for ICS documente ces techniques (T0886 : commande hors fenêtre, T0843 : écriture de programme…).',
+          'Pour le défenseur, cela fixe la doctrine : le port 502 ne doit jamais être joignable depuis l’IT ni depuis Internet ; la lecture des registres constitue la baseline de référence ; toute écriture Modbus doit être exception, planifiée et traçable. MITRE ATT&CK for ICS documente ces techniques (T0855 : message de commande non autorisé, T0843 : téléchargement de programme…).',
         ],
         keyPoints: [
           'Zéro auth, zéro chiffrement dans Modbus/TCP : 502 ouvert = lecture + écriture.',
@@ -469,7 +471,7 @@ export const COURSE_MODULES: CourseModule[] = [
         title: 'Durcir Modbus : défense en profondeur',
         duration: '9 min',
         body: [
-          'On ne chiffrera pas Modbus : le protocole ne le prévoit pas (des variantes propriétaires existent, rarement déployées). La défense se joue donc en couches : segmentation d’abord — un VLAN dédié par cellule ou ligne, des ACL qui n’autorisent le 502 que depuis le superviseur et l’historian, et l’interdiction absolue de routage IT → 502.',
+          'On chiffrera rarement Modbus : une variante normalisée existe (Modbus/TCP Security, TLS sur le port 802), mais les équipements installés la supportent très peu. La défense se joue donc en couches : segmentation d’abord — un VLAN dédié par cellule ou ligne, des ACL qui n’autorisent le 502 que depuis le superviseur et l’historian, et l’interdiction absolue de routage IT → 502.',
           'Ensuite, interposer : un proxy Modbus (ou une règle de pare-feu applicatif) qui filtre par code fonction et par registre — par exemple, n’autoriser la lecture (FC 3/4) que depuis le niveau 2/3, et ne tolérer les écritures (FC 6/16) que depuis le serveur d’ingénierie, pendant les fenêtres de maintenance. Pour l’export de données vers l’IT (MES, ERP), une diode de données garantit l’absence de chemin de retour.',
           'Enfin, surveiller : un parseur passif qui apprend la baseline (quels registres, quels FC, quelles adresses sources, quel rythme) et alerte sur toute déviation — écriture hors fenêtre, FC jamais observé, requête d’une IP inconnue. Modbus est si prévisible qu’un comportement anormal est un signal très fort.',
         ],
@@ -519,13 +521,47 @@ export const COURSE_MODULES: CourseModule[] = [
         ],
       },
       {
+        id: 'opcua-certificat',
+        title: 'Le certificat : quelle application a le droit d’entrer ?',
+        duration: '11 min',
+        body: [
+          'Dans la norme OPC UA (IEC 62541), donc chez tous les fabricants, le certificat d’instance est la carte d’identité d’une application, pas d’une personne. Il contient son nom, son adresse d’application (ApplicationUri), sa clé publique et ses dates de validité. La clé privée correspondante reste sur la machine : c’est en prouvant qu’elle la possède que l’application démontre son identité. Copier le fichier du certificat seul ne sert donc à rien ; voler la clé privée permet de se faire passer pour l’application.',
+          'La confiance va dans les deux sens. Le serveur approuve le certificat du client, sinon un inconnu pourrait se connecter ; le client approuve celui du serveur, sinon un faux serveur pourrait lui fournir de fausses mesures et recueillir ses identifiants. Le certificat remplit trois rôles : identifier l’application, établir le canal chiffré et signé, et permettre de refuser une application précise sans toucher aux autres.',
+          'Chaque produit présente cette liste de confiance à sa façon. Exemple avec KEPServerEX, dans l’OPC UA Configuration Manager. Un client inconnu est refusé à sa première tentative, puis apparaît dans l’onglet Trusted Clients avec une croix rouge. L’administrateur compare l’empreinte avec celle affichée côté client, puis clique sur Trust. Reject retire la confiance. Approuver sans vérifier l’empreinte revient à ouvrir la porte à celui qui a frappé le premier.',
+          'Deux pièges valent partout : l’expiration oubliée, qui coupe la communication, et le remplacement du certificat, qui oblige à refaire les approbations. Dans KEPServerEX, les certificats auto-signés de l’outil expirent au bout de trois ans, et Reissue certificate annule les relations de confiance existantes : chaque client doit approuver le nouveau. Le guide de Kepware réserve le certificat auto-signé préinstallé aux essais et conseille, en production, un certificat signé par une autorité de certification. Enfin, la politique None retire au certificat son rôle de protection.',
+        ],
+        keyPoints: [
+          'Le certificat identifie l’application ; la clé privée, jamais partagée, en est la preuve.',
+          'La confiance est mutuelle : le serveur approuve le client et le client approuve le serveur.',
+          'Comparer l’empreinte avant d’approuver (dans KEPServerEX : Trusted Clients, puis Trust).',
+          'Surveiller l’expiration ; réémettre un certificat oblige à refaire les approbations.',
+        ],
+      },
+      {
+        id: 'opcua-mot-de-passe',
+        title: 'Le mot de passe : qui êtes-vous et que pouvez-vous faire ?',
+        duration: '11 min',
+        body: [
+          'Une fois l’application acceptée grâce à son certificat, le serveur demande : au nom de quel utilisateur ? La norme prévoit un jeton d’identité, transmis à l’activation de la session : anonyme, nom et mot de passe, certificat d’utilisateur ou jeton émis par un service d’identité. Le mot de passe prouve l’identité ; les droits viennent ensuite des rôles ou des groupes de l’utilisateur. Ce principe est commun à OPC UA et n’est pas propre à un éditeur.',
+          'Retenez l’ordre des contrôles : 1. réseau, le client peut-il joindre le port ? 2. certificat, cette application est-elle approuvée ? 3. compte et mot de passe, l’utilisateur est-il reconnu ? 4. rôle ou groupe, a-t-il le droit de parcourir, lire ou écrire ? Un certificat approuvé ne dit donc pas à lui seul ce que l’on peut faire, même si la norme permet aussi de restreindre un rôle à certaines applications ; et un bon mot de passe ne suffit pas si l’application n’est pas approuvée.',
+          'Exemple de mise en œuvre : KEPServerEX. Les comptes viennent de son User Manager et les permissions du groupe auquel ils appartiennent. Le réglage décisif est « Allow anonymous login », dans les propriétés du projet, rubrique OPC UA : la valeur par défaut est No, et elle doit le rester. Avec Yes, toute application acceptée entre sans compte et le filtrage par personne disparaît. Dans ce produit, la validation des utilisateurs vaut pour l’ensemble du serveur, pas endpoint par endpoint : un endpoint oublié en None accepte les mêmes comptes, sans la protection du canal.',
+          'Bonnes pratiques valables partout : pas d’accès anonyme, un compte par application, lecture seule par défaut, un rôle restreint pour les rares clients qui écrivent, jamais de compte administrateur. Dans KEPServerEX, cela donne un groupe dédié à OPC UA avec Project Modification et Server Permissions refusés ; le guide de l’éditeur demande au moins 14 caractères par mot de passe. La finesse des droits par canal, appareil ou étiquette dépend de la version et des options : vérifiez-la dans votre produit, puis testez qu’une écriture interdite est bien refusée.',
+        ],
+        keyPoints: [
+          'Principe de la norme OPC UA : le certificat authentifie l’application, le compte authentifie l’utilisateur, le rôle fixe ses droits.',
+          'Seuls les écrans et réglages changent selon le produit : User Manager dans KEPServerEX, par exemple.',
+          'L’accès anonyme supprime le filtrage par utilisateur : le désactiver.',
+          'Un compte par application, lecture seule par défaut, jamais de compte administrateur.',
+        ],
+      },
+      {
         id: 'opcua-durcir',
         title: 'Durcir une infrastructure OPC UA',
         duration: '9 min',
         body: [
           'Premier verrou : imposer SignAndEncrypt avec une politique moderne — Basic256Sha256 au minimum, Aes256_Sha256_RsaPss si les clients le supportent. Bannir Basic128Rsa15 et Basic256 (algorithmes cassés) et rejeter purement et simplement les sessions négociées en None sur les serveurs exposés au-delà du VLAN cellulaire.',
           'Deuxième verrou : les certificats. Une PKI industrielle (ou un serveur GDS, Global Discovery Server, pour les grandes flottes) émet et renouvelle les certificats applicatifs ; l’approbation manuelle systématique remplace l’acceptation automatique des pairs, qui réduit la confiance mutuelle à une formalité. Surveiller les dates d’expiration, stocker les clés protégées, révoquer proprement les appareils sortis du parc.',
-          'Troisième verrou : l’accès. Comptes nominatifs plutôt qu’anonymous, rôles OPC UA calés sur le besoin (lecture seule pour la supervision, écriture réservée au régulation), endpoint jamais joignable depuis l’IT (passerelle + flux explicites), et monitoring : alerte sur certificat invalide, session anonyme, écriture inhabituelle ou méthode exécutée hors fenêtre.',
+          'Troisième verrou : l’accès. Comptes nominatifs plutôt qu’anonymous, rôles OPC UA calés sur le besoin (lecture seule pour la supervision, écriture réservée à la régulation), endpoint jamais joignable depuis l’IT (passerelle + flux explicites), et monitoring : alerte sur certificat invalide, session anonyme, écriture inhabituelle ou méthode exécutée hors fenêtre.',
         ],
         keyPoints: [
           'SignAndEncrypt + Basic256Sha256 minimum ; bannir Basic128Rsa15/Basic256.',
@@ -671,7 +707,7 @@ export const COURSE_MODULES: CourseModule[] = [
         title: 'S7comm : comment parle un automate Siemens',
         duration: '9 min',
         body: [
-          'Sur TCP/102, la pile est ISO-on-TCP puis COTP, avec des TSAP qui identifient la fonction (02 pour la communication PG/ingénierie, 03 pour les OP/IHM). Au-dessus, S7comm porte les requêtes : lecture et écriture de zones (DB,entrées, sorties, mérites), lecture d\u2019informations système (SZL), fonctions de blocs, et pour les S7-1200/1500 s7comm-plus. C\u2019est ce canal qu\u2019empruntent STEP 7 et TIA Portal — et que détournent les outils d\u2019audit comme les outils d\u2019attaque (snap7, Plcscan).',
+          'Sur TCP/102, la pile est ISO-on-TCP puis COTP, avec des TSAP qui identifient la fonction (02 pour la communication PG/ingénierie, 03 pour les OP/IHM). Au-dessus, S7comm porte les requêtes : lecture et écriture de zones (DB, entrées, sorties, mémentos), lecture d\u2019informations système (SZL), fonctions de blocs, et pour les S7-1200/1500 s7comm-plus. C\u2019est ce canal qu\u2019empruntent STEP 7 et TIA Portal — et que détournent les outils d\u2019audit comme les outils d\u2019attaque (snap7, Plcscan).',
           'Point historique central : S7comm classique n\u2019embarque aucune authentification ni chiffrement. La sécurité repose intégralement sur ce que l\u2019automate accepte de faire, réglé par le niveau de protection du projet et les restrictions de communication (PUT/GET). Un automate livré avec ses valeurs par défaut répond à tout le monde, et l\u2019histoire des ICS est remplie d\u2019arrêts non authentifiés documentés par les chercheurs.',
           's7comm-plus, introduit avec les S7-1200/1500, ajoute des structures d\u2019objets et un mécanisme de protection d\u2019intégrité avec authentification, mais il reste rétrocompatible et désactivable : sur un parc réel, vous rencontrerez les deux protocoles, souvent sur le même automate. Le port 102 n\u2019est donc jamais un port \u00ab anodin de supervision \u00bb : c\u2019est le canal de maîtrise de l\u2019automate.',
         ],
@@ -687,11 +723,11 @@ export const COURSE_MODULES: CourseModule[] = [
         duration: '8 min',
         body: [
           'Scénario 1, le plus simple : lire. DB de process, SZL (référence, firmware, état, liste des blocs) : un inventaire complet du projet sans identifiants sur un automate au niveau de protection 1. Scénario 2 : écrire. Modifier une valeur de consigne dans une DB, exactement comme le ferait la supervision — l\u2019attaque la plus discrète du monde OT, indiscernable d\u2019un opérateur légitime.',
-          'Scénario 3, le plus brutal : commander le CPU. La fonction d\u2019arrêt (PLC_STOP en s7comm-plus) met le automate en STOP sans crash, sans alarme réseau, sans erreur : la ligne s\u2019arrête net et redémarrer exige une intervention. Le kit PIPEDREAM/INCONTROLLER a démontré le même niveau de maîtrise sur d\u2019autres constructeurs, et les démonstrations d\u2019arrêt non authentifié circulent depuis des années dans la recherche.',
+          'Scénario 3, le plus brutal : commander le CPU. La fonction d\u2019arrêt (PLC Stop, présente dans S7comm comme dans s7comm-plus) met le automate en STOP sans crash, sans alarme réseau, sans erreur : la ligne s\u2019arrête net et redémarrer exige une intervention. Le kit PIPEDREAM/INCONTROLLER a démontré le même niveau de maîtrise sur d\u2019autres constructeurs, et les démonstrations d\u2019arrêt non authentifié circulent depuis des années dans la recherche.',
           'Scénario 4, le plus durable : reprogrammer. Télécharger un bloc modifié (download) ou un projet complet transforme l\u2019automate en cheval de Troie persistant — c\u2019est le schéma Stuxnet sans la clé USB. Chacun de ces scénarios laisse des traces différentes : c\u2019est le sujet de la leçon durcissement, mais retenez que lire, écrire, arrêter et reprogrammer sont quatre niveaux de gravité, pas quatre attaques différentes.',
         ],
         keyPoints: [
-          'Lire, écrire, arrêter (PLC_STOP), reprogrammer : quatre niveaux de compromission.',
+          'Lire, écrire, arrêter (PLC Stop), reprogrammer : quatre niveaux de compromission.',
           'L\u2019écriture de DB est indiscernable d\u2019un opérateur légitime : d\u2019où le contrôle d\u2019accès réseau.',
           'La reprogrammation = persistance durable, schéma Stuxnet sans clé USB.',
         ],
@@ -701,8 +737,8 @@ export const COURSE_MODULES: CourseModule[] = [
         title: 'Durcir un parc Siemens : TIA Portal et au-delà',
         duration: '9 min',
         body: [
-          'Dans TIA Portal, Propriétés CPU > Protection et sécurité : quitter \u00ab accès complet \u00bb pour un niveau exigeant une authentification, activer l\u2019intégrité de la connexion (qui rejette les clients non légitimes et les manipulations), restreindre l\u2019accès PUT/GET aux partenaires explicitement configurés (il n\u2019est utile que pour les compatibilités héritées), et protéger les blocs de know-how. C\u2019ôté logiciel. C\u2019ôté matériel : la clé physique Run/Program/Remote bloque la reprogrammation hors fenêtre d\u2019ingénierie, et l\u2019armoire doit être fermée à clé.',
-          'C\u2019ôté réseau : le port 102 ne doit être joignable que depuis le serveur ou poste d\u2019ingénierie déclaré (ACL, pare-feu de zone au sens IEC 62443-3-2), avec journalisation des refus. Une écriture ou un download depuis une source non répertoriée doit être une alerte de niveau critique. Les IDS OT ont des signatures S7comm : écrire, arrêter, télécharger sont des évènements qu\u2019ils voient nativement.',
+          'Dans TIA Portal, Propriétés CPU > Protection et sécurité : quitter \u00ab accès complet \u00bb pour un niveau exigeant une authentification, activer l\u2019intégrité de la connexion (qui rejette les clients non légitimes et les manipulations), restreindre l\u2019accès PUT/GET aux partenaires explicitement configurés (il n\u2019est utile que pour les compatibilités héritées), et protéger les blocs de know-how. Côté logiciel. Côté matériel : la clé physique Run/Program/Remote bloque la reprogrammation hors fenêtre d\u2019ingénierie, et l\u2019armoire doit être fermée à clé.',
+          'Côté réseau : le port 102 ne doit être joignable que depuis le serveur ou poste d\u2019ingénierie déclaré (ACL, pare-feu de zone au sens IEC 62443-3-2), avec journalisation des refus. Une écriture ou un download depuis une source non répertoriée doit être une alerte de niveau critique. Les IDS OT ont des signatures S7comm : écrire, arrêter, télécharger sont des évènements qu\u2019ils voient nativement.',
           'Enfin le cycle : suivir les advisories Siemens (cert.siemens.com), mettre à jour les firmwares sur fenêtre d\u2019arrêt, désactiver le port web quand il ne sert pas, et documenter le niveau de protection de chaque automate dans l\u2019inventaire. Un parc Siemens durci se mesure en minutes avec un audit : niveau de protection, PUT/GET, ACL 102, clé en RUN.',
         ],
         keyPoints: [
@@ -727,7 +763,7 @@ export const COURSE_MODULES: CourseModule[] = [
         body: [
           'DNP3 (IEEE 1815) organise un dialogue maître/outstations : le RTU ou l\u2019automate de sous-station remonte des mesures et des états, le maître (SCADA) envoie des commandes. Sur TCP/20000 (ou série), le protocole classe les données en quatre classes : la classe 0 (statique, interrogée en polling) et les classes 1 à 3 (évènements horodatés, remontées par priorité). Deux modes cohabitent : polling périodique du maître et réponses spontanées (\u00ab unsolicited \u00bb) de l\u2019outstation, ce qui optimise les liaisons bas débit comme les radios.',
           'Côté sécurité, DNP3 prévoit DNP3 Secure Authentication (DNP3-SA, IEEE 1815-2012) : une authentification par challenge-réponse sur les commandes et les données critiques, qui aurait empêché la plupart des scénarios d\u2019usurpation de maître. En pratique, son déploiement reste inégal : beaucoup de parcs tournent en DNP3 \u00ab nu \u00bb, protégés uniquement par la segmentation et l\u2019isolation physique des liaisons.',
-          'La leçon à retenir : DNP3 est conçu pour des liaisons longues distance, souvent sur des infrastructures partagées (radios, liaisons louées). Chaque liaison qui traverse un espace non maîtrisé est un conduit IEC 62443 à chiffrer (DNP3-SA ou tunnel TLS/IPsec) et à surveiller : c\u2019est exactement le profil d\u2019attaque qu\u2019a exploité Industroyer sur le protocole cousin IEC 101.',
+          'La leçon à retenir : DNP3 est conçu pour des liaisons longues distance, souvent sur des infrastructures partagées (radios, liaisons louées). Chaque liaison qui traverse un espace non maîtrisé est un conduit IEC 62443 à authentifier (DNP3-SA), à chiffrer (tunnel TLS/IPsec) et à surveiller : c\u2019est exactement le profil d\u2019attaque qu\u2019a exploité Industroyer sur le protocole cousin IEC 101.',
         ],
         keyPoints: [
           'Maître/outstations, TCP/20000, classes 0-3, polling ou réponses spontanées.',
@@ -741,12 +777,12 @@ export const COURSE_MODULES: CourseModule[] = [
         duration: '9 min',
         body: [
           'IEC 60870-5-104 (\u00ab IEC 104 \u00bb) est la variante TCP (port 2404) du standard européen IEC 60870-5. Les échanges sont des ASDU : identification du type (mesures télémétriques, états télésignalés, commandes), adresse commune (ASDU address) et adresse d\u2019objet (IOA). Le maître lance une interrogation générale (GI) pour resynchroniser sa vue, puis reçoit les évènements spontanés — le modèle mental est proche de DNP3 avec un vocabulaire différent.',
-          'Le point critique est la télécommande : en général select-before-operate (une sélection, confirmée par l\u2019outstation, puis l\u2019exécution). Ce double pas protège contre les erreurs et les pertes de trames, mais pas contre un attaquant qui tient le canal : Industroyer (Ukraine, 2016) a parlé IEC 104 pour ouvrir des disjoncteurs, puis IEC 101 sur les liaisons série descendantes pour empêcher les télé-relais de re fermer. Industroyer2 (2022) a répété l\u2019opération avec un outil plus compact.',
-          'La riposte normalisée existe : IEC 62351 (dont la partie 6 couvre 104 via TLS, \u00ab 104 TLS \u00bb) et les bonnes pratiques de segmentation (conduits dédiés maître-outstations, pas de flux traversant, bastion d\u2019administration SCADA). Mais la réalité des parcs — équipements historiques qui ne parlent que du 104 nu — impose la défense en profondeur : filtrage strict par liste blanche de sources, détection des télécommandes hors procédure, et tests de bascule avec les exploitants.',
+          'Le point critique est la télécommande : en général select-before-operate (une sélection, confirmée par l\u2019outstation, puis l\u2019exécution). Ce double pas protège contre les erreurs et les pertes de trames, mais pas contre un attaquant qui tient le canal : Industroyer (Ukraine, 2016) a parlé IEC 104 pour ouvrir des disjoncteurs, puis IEC 101 sur les liaisons série descendantes pour empêcher les télé-relais de refermer. Industroyer2 (2022) a répété l\u2019opération avec un outil plus compact.',
+          'La riposte normalisée existe : IEC 62351 (dont la partie 3 protège 104 par TLS et la partie 5 authentifie les échanges) et les bonnes pratiques de segmentation (conduits dédiés maître-outstations, pas de flux traversant, bastion d\u2019administration SCADA). Mais la réalité des parcs — équipements historiques qui ne parlent que du 104 nu — impose la défense en profondeur : filtrage strict par liste blanche de sources, détection des télécommandes hors procédure, et tests de bascule avec les exploitants.',
         ],
         keyPoints: [
           'IEC 104 : TCP/2404, ASDU/IOA, interrogation générale, télécommandes select-before-operate.',
-          'Industroyer 2016 et 2022 : le 104 utilisé pour ouvrir des disjoncteurs, le 101 pour bloquer la re fermeture.',
+          'Industroyer 2016 et 2022 : le 104 utilisé pour ouvrir des disjoncteurs, le 101 pour bloquer la refermeture.',
           'IEC 62351/TLS existe ; sur les parcs hérités, segmentation + liste blanche + détection des commandes.',
         ],
       },
@@ -756,7 +792,7 @@ export const COURSE_MODULES: CourseModule[] = [
         duration: '8 min',
         body: [
           'La structure cible est simple : chaque sous-station est une zone, chaque liaison maître-outstation un conduit, le centre de conduite une zone maîtresse avec bastion. Aucun flux ne doit traverser une sous-station pour en rejoindre une autre, et l\u2019accès d\u2019ingénierie aux RTU passe par un saut contrôlé et journalisé. Les liaisons série IEC 101 n\u2019échappent pas à la règle : les convertisseurs série-IP doivent être dans des zones protégées, pas dans une baie ouverte.',
-          'C\u2019ôté protocole : activer DNP3-SA ou 104 TLS quand l\u2019équipement le supporte, sinon compenser par le filtrage strict des sources (seul le maître parle aux outstations, un \u00ab rogue master \u00bb doit être refusé et alerté) et par la détection des commandes anormales (télécommande hors fenêtre, select sans execute, GI hors planning). Les exploitants sérieux journaillisent les télécommandes et les font signer par un second opérateur pour les actions critiques.',
+          'Côté protocole : activer DNP3-SA ou 104 TLS quand l\u2019équipement le supporte, sinon compenser par le filtrage strict des sources (seul le maître parle aux outstations, un \u00ab rogue master \u00bb doit être refusé et alerté) et par la détection des commandes anormales (télécommande hors fenêtre, select sans execute, GI hors planning). Les exploitants sérieux journalisent les télécommandes et les font signer par un second opérateur pour les actions critiques.',
           'Enfin, la gouvernance : NIS2 classe l\u2019énergie comme secteur hautement critique, la notification d\u2019incident s\u2019applique (24 h/72 h), et les exercices de crise exigés se préparent avec des scénarios réalistes — dont la perte de télécommandes. Un SCADA énergie se juge à sa capacité à continuer à conduire le réseau quand le protocole n\u2019est plus fiable : c\u2019est le plan de continuité, pas le pare-feu, qui fait la différence finale.',
         ],
         keyPoints: [
@@ -834,7 +870,7 @@ export const COURSE_MODULES: CourseModule[] = [
         duration: '9 min',
         body: [
           'Un automate se protège d\u2019abord physiquement et fonctionnellement. La clé de face avant (RUN / PROGRAM / REMOTE selon les constructeurs) détermine ce qu\u2019on peut faire : en RUN, pas de reprogrammation ni de forçage depuis l\u2019extérieur ; en PROGRAM, tout est possible ; en REMOTE, le mode piloté par la supervision. Beaucoup de sites laissent tout en REMOTE par confort — une clé en RUN en exploitation et une procédure de passage en PROGRAM encadrée sont un contrôle gratuit et très efficace.',
-          'C\u2019ôté projet : activer la protection du projet et des blocs (mot de passe de know-how sur les blocs sensibles, protection contre la copie), activer l\u2019authentification quand le constructeur la propose (niveaux de protection Siemens, comptes locaux Allen-Bradley, firmwares signés sur les générations récentes), et désactiver les services inutiles (serveurs web embarqués, FTP hérité, mode transparent). Le \u00ab niveau 1 par défaut \u00bb est l\u2019équivalent OT du mot de passe admin/admin.',
+          'Côté projet : activer la protection du projet et des blocs (mot de passe de know-how sur les blocs sensibles, protection contre la copie), activer l\u2019authentification quand le constructeur la propose (niveaux de protection Siemens, comptes locaux Allen-Bradley, firmwares signés sur les générations récentes), et désactiver les services inutiles (serveurs web embarqués, FTP hérité, mode transparent). Le \u00ab niveau 1 par défaut \u00bb est l\u2019équivalent OT du mot de passe admin/admin.',
           'Enfin l\u2019environnement : armoires fermées et consignées (un port console accessible à une porte ouverte est un accès d\u2019administration physique), ports USB et cartes mémoire de service gérés par procédure, et documentation à jour (version de firmware, niveau de protection, sauvegarde du programme de référence avec checksum). Un audit physique d\u2019automate en dix points trouvera toujours des surprises : faites-le régulièrement.',
         ],
         keyPoints: [
@@ -865,7 +901,7 @@ export const COURSE_MODULES: CourseModule[] = [
         body: [
           'Le Wi-Fi industriel est légitime (terminaux embarqués, AGV, maintenance) mais il est souvent géré en parent pauvre : WPA2-PSK partagé, SSID bureautique qui déborde sur l\u2019atelier, points d\u2019accès oubliés. Les bases : SSID OT dédié, WPA2/WPA3-Entreprise avec comptes nominatifs, terminaux gérés (MDM), points d\u2019accès dans la zone OT (pas de pont vers l\u2019IT sans conduit déclaré) et sondes de détection des réseaux pirates.',
           'Le Bluetooth et les liaisons point à point des outils de maintenance (diagnostics moteurs, configurateurs de variateurs) sont des canaux courts mais réels : un poste d\u2019ingénierie connecté en Bluetooth à un variateur est joignable à quelques mètres. On les encadre par des règles simples : pas de Bluetooth sur les postes d\u2019ingénierie sauf besoin documenté, appareils appairés listés, procédure en zone contrainte.',
-          'LoRaWAN et les réseaux capteurs longue portée servent aux mesures non critiques (températures, niveaux, compteurs). Leur sécurité applicative est faible (clés réseau partagées, pas de chiffrement de bout en bout par défaut) : on les réserve aux données non sensibles, on isole le serveur réseau qui les reçoit, et on refuse qu\u2019une commande d\u2019actionneur passe par un canal sans authentification forte. Règle générale : le sans-fil est un conduit comme un autre, il se déclare, se chiffre et se surveille.',
+          'LoRaWAN et les réseaux capteurs longue portée servent aux mesures non critiques (températures, niveaux, compteurs). Le chiffrement AES-128 est natif, mais la sécurité réelle dépend de la gestion des clés (clés identiques sur tout un parc, activation ABP statique, clés détenues par l’opérateur) : on les réserve aux données non sensibles, on isole le serveur réseau qui les reçoit, et on refuse qu\u2019une commande d\u2019actionneur passe par un canal sans authentification forte. Règle générale : le sans-fil est un conduit comme un autre, il se déclare, se chiffre et se surveille.',
         ],
         keyPoints: [
           'SSID OT dédié, WPA2/WPA3-Entreprise nominatif, sondes anti rogue AP.',
@@ -904,7 +940,7 @@ export const COURSE_MODULES: CourseModule[] = [
         body: [
           'L\u2019architecture cible : l\u2019intervenant externe n\u2019accède jamais directement à l\u2019OT. Il se connecte à un bastion (jump host OT) en DMZ industrielle, avec authentification forte (MFA, idéalement par application mobile ou jeton, jamais SMS seul), un compte nominatif créé pour l\u2019intervention et désactivé après, et l\u2019enregistrement de session (vidéo ou journal complet). Le bastion ne donne accès qu\u2019aux équipements dont l\u2019intervention a besoin.',
           'La procédure compte autant que la technique : demande d\u2019intervention avec objet et périmètre, validation par l\u2019exploitant, fenêtre de maintenance déclarée (l\u2019accès s\u2019ouvre pour la fenêtre, pas en permanence), et un point de contact du site joignable pendant l\u2019intervention. Les VPN permanents d\u2019un prestataire sont à proscrire : le site pilote l\u2019ouverture du flux, pas l\u2019inverse. Les outils de contrôle à distance grand public (TeamViewer, AnyDesk) s\u2019installent via le bastion durci, jamais en direct depuis l\u2019OT vers Internet.',
-          'C\u2019ôté journalisation : chaque session doit laisser une trace exploitable (qui, quand, quoi, captures), alimentant la détection (connexion d\u2019un prestataire hors fenêtre = alerte) et l\u2019enquête après incident. Un site qui sait décrire ses accès distants en une page et les fermer en une heure a déjà traité 80 % du risque télémaintenance.',
+          'Côté journalisation : chaque session doit laisser une trace exploitable (qui, quand, quoi, captures), alimentant la détection (connexion d\u2019un prestataire hors fenêtre = alerte) et l\u2019enquête après incident. Un site qui sait décrire ses accès distants en une page et les fermer en une heure a déjà traité 80 % du risque télémaintenance.',
         ],
         keyPoints: [
           'Bastion OT en DMZ industrielle : MFA, comptes nominatifs temporaires, enregistrement de session.',
@@ -1091,4 +1127,16 @@ export const COURSE_MODULES: CourseModule[] = [
       },
     ],
   },
+];
+
+const [FUNDAMENTALS, ...OTHER_CORE] = CORE_MODULES;
+const [NETWORKING, ...OTHER_TECHNICAL] = TECHNICAL_MODULES;
+
+/** Programme de formation, dans l'ordre pédagogique : les réseaux suivent les fondamentaux. */
+export const COURSE_MODULES: CourseModule[] = [
+  FUNDAMENTALS,
+  NETWORKING,
+  ...OTHER_CORE,
+  ...OTHER_TECHNICAL,
+  ...PROFESSIONAL_MODULES,
 ];

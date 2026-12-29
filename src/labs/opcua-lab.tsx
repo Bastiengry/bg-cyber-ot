@@ -88,7 +88,7 @@ const PHASES: LabPhase[] = [
         label: 'Écrire une consigne hors plage nominale pour démontrer le sabotage possible',
         correct: true,
         feedback:
-          'En production réel : dérive du procédé, pièces hors tolérance, arrêt d’urgence possible. Et aucune trace : pas de compte, pas de certificat, juste une adresse IP. C’est l’équivalent OPC UA d’une écriture FC 16 sauvage.',
+          'En production réelle : dérive du procédé, pièces hors tolérance, arrêt d’urgence possible. Et aucune trace : pas de compte, pas de certificat, juste une adresse IP. C’est l’équivalent OPC UA d’une écriture FC 16 sauvage.',
       },
       {
         label: 'Tenter d’écraser le firmware du variateur par le canal OPC UA',
@@ -110,8 +110,8 @@ const PHASES: LabPhase[] = [
       '> # Configuration du serveur OPC UA (suppression du mode None)',
       '> SecurityPolicy       = Basic256Sha256',
       '> MessageSecurityMode  = SignAndEncrypt',
-      '> # Rejet des sessions négociées en None ; anonymes refusées',
-      '[+] 2 endpoints restants : Sign, SignAndEncrypt',
+      '> # Rejet des sessions négociées en None ; anonymes refusés',
+      '[+] 1 seul endpoint restant : SignAndEncrypt',
     ],
     brief:
       'Vous êtes maintenant ingénieur sécurité du site. La ligne est isolée sur son VLAN, mais des postes de supervision partagés y accèdent. Premier verrou : exiger la signature et le chiffrement de chaque message.',
@@ -126,7 +126,7 @@ const PHASES: LabPhase[] = [
         label: 'Garder le mode None pour les postes de supervision, mais filtrer par pare-feu les IP autorisées',
         correct: false,
         feedback:
-          'Le filtrage IP protège du réseau, pas du poste compromis : un attaquant qui contrôle un poste autorisé retrouve la lecture et l’écriture en clair. Le chiffrement protège aussi contre la compromission d’un pair.',
+          'Le filtrage IP protège du réseau, pas du poste compromis : un attaquant qui contrôle un poste autorisé retrouve la lecture et l’écriture en clair. SignAndEncrypt ne protège pas non plus d’un poste approuvé puis compromis, mais il écarte les applications sans certificat approuvé et l’écoute du réseau ; ce sont les droits du compte qui limitent alors les dégâts.',
       },
       {
         label: 'Activer uniquement MessageSecurityMode = Sign : signer sans chiffrer',
@@ -147,7 +147,7 @@ const PHASES: LabPhase[] = [
       '> access-list UA-CONDUIT permit tcp host 10.20.30.40 host 10.20.30.5 eq 4840',
       '> access-list UA-CONDUIT deny   ip any any log',
       '> interface vlan 70',
-      '>  ip access-group UA-CONDUIT in',
+      '>  ip access-group UA-CONDUIT out',
     ],
     brief:
       'Dernière ligne droite : la confiance applicative et le conduit réseau. Le serveur doit n’accepter que des certificats approuvés explicitement, les comptes doivent être nominatifs, et seul le superviseur doit joindre le 4840.',
@@ -156,7 +156,7 @@ const PHASES: LabPhase[] = [
         label: 'Approuver manuellement les certificats des clients légitimes, comptes nominatifs avec rôles, ACL restreignant le 4840 au superviseur',
         correct: true,
         feedback:
-          'La boucle est fermée : authentification applicative (certificats approuvés), authentification utilisateur (comptes nominatifs + rôles), restriction réseau (conduit unique vers 4840). Un poste compromis du VLAN ne peut plus écrire sans certificat ni compte autorisé. C’est la mise en œuvre directe de FR1/FR2/FR5 de la norme 62443.',
+          'Deux verrous distincts : le certificat dit quelle application peut entrer, le compte et son rôle disent ce qu’elle peut lire ou écrire (principe de la norme, quel que soit le produit), restriction réseau (conduit unique vers 4840). Un poste compromis du VLAN ne peut plus écrire sans certificat ni compte autorisé. C’est la mise en œuvre directe de FR1/FR2/FR5 de la norme 62443.',
       },
       {
         label: 'Activer l’acceptation automatique des certificats pour simplifier la maintenance',
@@ -183,7 +183,7 @@ export default function OpcUaLab({ onCompleted }: { onCompleted: () => void }) {
       intro="Un serveur OPC UA de ligne de conditionnement est configuré en SecurityPolicy=None. Vous rejouez la compromission complète — puis vous la fermez, couche par couche."
       objectives={OBJECTIVES}
       phases={PHASES}
-      finalNote="À retenir : OPC UA offre une sécurité native sérieuse — à condition de l’activer. SignAndEncrypt + certificats approuvés + comptes nominatifs + conduit réseau unique : quatre verrous qui rendent le mode None inutile."
+      finalNote="À retenir : OPC UA offre une sécurité native sérieuse — à condition de l’activer. Le certificat filtre les applications, le mot de passe identifie l’utilisateur et son groupe filtre ses droits, SignAndEncrypt protège l’échange, le conduit limite les machines : quatre verrous complémentaires. L’atelier « OPC UA : certificat ou mot de passe ? » approfondit les deux premiers."
       onCompleted={onCompleted}
     />
   );

@@ -96,7 +96,7 @@ export default function QuizScreen() {
             onPress={() =>
               passed
                 ? router.push('/ateliers')
-                : router.back()
+                : router.dismissTo({ pathname: '/module/[id]', params: { id: mod.id } })
             }
             style={{ alignSelf: 'stretch', marginTop: Spacing.sm }}
           />
