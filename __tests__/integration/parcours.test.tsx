@@ -106,6 +106,7 @@ describe('Parcours apprenant : leçons → quiz → tableau de bord, avec redém
     for (let i = 0; i < questions.length; i++) {
       const q = questions[i];
       await press(pressablesOf(quizTree).find((p) => buttonLabel(p) === q.options[q.answerIndex])!);
+      await press(pressableWithText(quizTree, 'Valider ma réponse'));
       await press(pressableWithText(quizTree, i + 1 < questions.length ? 'Question suivante' : 'Voir mon résultat'));
     }
     expect(screenText(quizTree)).toContain('Validé');
@@ -136,6 +137,7 @@ describe('Parcours apprenant : leçons → quiz → tableau de bord, avec redém
       const q = questions[i];
       const wrong = (q.answerIndex + 1) % q.options.length;
       await press(pressablesOf(quizTree).find((p) => buttonLabel(p) === q.options[wrong])!);
+      await press(pressableWithText(quizTree, 'Valider ma réponse'));
       await press(pressableWithText(quizTree, i + 1 < questions.length ? 'Question suivante' : 'Voir mon résultat'));
     }
     expect(screenText(quizTree)).toContain(`0/${questions.length}`);

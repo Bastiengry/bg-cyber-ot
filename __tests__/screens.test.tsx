@@ -103,6 +103,7 @@ describe('Écran Quiz', () => {
       const btn = pressablesOf(tree).find((p) => buttonLabel(p) === q.options[option]);
       expect(btn).toBeTruthy();
       await press(btn!);
+      await press(pressableWithText(tree, 'Valider ma réponse'));
       await press(pressableWithText(tree, q === questions[questions.length - 1] ? 'Voir mon résultat' : 'Question suivante'));
     }
   }
@@ -137,20 +138,36 @@ describe('Écran Quiz', () => {
     expect(mockedDismissTo).toHaveBeenCalledWith({ pathname: '/module/[id]', params: { id: MODULE } });
   });
 
-  it('un second appui sur une option ne compte pas deux fois', async () => {
+  it('la sélection est modifiable avant validation, et le double appui sur Valider compte une fois', async () => {
     const tree = await renderScreen(h(QuizScreen), { id: MODULE });
     const q = questions[0];
-    const right = () => pressablesOf(tree).find((p) => buttonLabel(p) === q.options[q.answerIndex])!;
-    await press(right());
-    await press(right());
+    const wrongIdx = (q.answerIndex + 1) % q.options.length;
+    await press(pressablesOf(tree).find((p) => buttonLabel(p) === q.options[wrongIdx])!);
+    // Change d’avis avant de valider : seule la dernière sélection compte.
+    await press(pressablesOf(tree).find((p) => buttonLabel(p) === q.options[q.answerIndex])!);
+    const validate = pressableWithText(tree, 'Valider ma réponse');
+    // Double appui rapide : le même onPress s'exécute deux fois avant re-render.
+    await act(async () => {
+      validate.props.onPress?.();
+      validate.props.onPress?.();
+    });
     expect(screenText(tree)).toContain('Bonne réponse');
     for (let i = 1; i < questions.length; i++) {
       await press(pressableWithText(tree, 'Question suivante'));
       const qi = questions[i];
       await press(pressablesOf(tree).find((p) => buttonLabel(p) === qi.options[(qi.answerIndex + 1) % qi.options.length])!);
+      await press(pressableWithText(tree, 'Valider ma réponse'));
     }
     await press(pressableWithText(tree, 'Voir mon résultat'));
     expect(progress!.state.quizScores[MODULE].correct).toBe(1);
+  });
+
+  it('« Valider ma réponse » est désactivé tant qu’aucune option n’est choisie', async () => {
+    const tree = await renderScreen(h(QuizScreen), { id: MODULE });
+    const validate = pressableWithText(tree, 'Valider ma réponse');
+    expect(validate.props.accessibilityState?.disabled).toBe(true);
+    await press(validate);
+    expect(screenText(tree)).not.toContain('Bonne réponse');
   });
 
   it('« Refaire le quiz » repart de la première question', async () => {

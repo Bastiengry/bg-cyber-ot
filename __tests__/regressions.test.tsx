@@ -235,15 +235,17 @@ describe('Écran Quiz — correctifs', () => {
   const mod = COURSE_MODULES[0];
   const questions = QUIZ_QUESTIONS.filter((q) => q.moduleId === mod.id);
 
-  it('un double appui sur la bonne réponse ne compte qu’un point', async () => {
+  it('un double appui (sélection puis validation) ne compte qu’un point', async () => {
     const tree = await openScreen(h(QuizScreen), { id: mod.id });
     const q = questions[0];
     const right = pressablesOf(tree).find((p) => buttonLabel(p) === q.options[q.answerIndex])!;
     await doublePress(right.props.onPress);
+    await press(pressableWithText(tree, 'Valider ma réponse'));
     for (let i = 1; i < questions.length; i++) {
       await press(pressableWithText(tree, 'Question suivante'));
       const qi = questions[i];
       await press(pressablesOf(tree).find((p) => buttonLabel(p) === qi.options[(qi.answerIndex + 1) % qi.options.length])!);
+      await press(pressableWithText(tree, 'Valider ma réponse'));
     }
     await press(pressableWithText(tree, 'Voir mon résultat'));
     expect(screenText(tree)).toContain(`1/${questions.length}`);
@@ -254,6 +256,7 @@ describe('Écran Quiz — correctifs', () => {
     const q = questions[0];
     const wrongIdx = (q.answerIndex + 1) % q.options.length;
     await press(pressablesOf(tree).find((p) => buttonLabel(p) === q.options[wrongIdx])!);
+    await press(pressableWithText(tree, 'Valider ma réponse'));
     for (const idx of [q.answerIndex, wrongIdx]) {
       const option = pressablesOf(tree).find((p) => buttonLabel(p) === q.options[idx])!;
       const style = StyleSheet.flatten(option.props.style);
@@ -261,7 +264,7 @@ describe('Écran Quiz — correctifs', () => {
       expect(style.borderWidth).toBe(1);
       expect(style.borderRadius).toBeGreaterThan(0);
     }
-    // Les options sont verrouillées une fois la réponse donnée.
+    // Les options sont verrouillées une fois la correction révélée.
     expect(pressablesOf(tree).find((p) => buttonLabel(p) === q.options[q.answerIndex])!.props.disabled).toBe(true);
   });
 

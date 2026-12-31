@@ -10,8 +10,9 @@ import { shuffledIndices } from '@/lib/random';
 import { useProgress } from '@/lib/progress';
 
 /**
- * Quiz de fin de module (`/quiz/[id]`) : une question à la fois, correction
- * immédiate avec explication, puis score final. Seul le meilleur score est
+ * Quiz de fin de module (`/quiz/[id]`) : une question à la fois. On choisit
+ * une réponse (modifiable avant validation), on valide avec le bouton, puis
+ * correction avec explication, et score final. Seul le meilleur score est
  * conservé dans la progression.
  */
 export default function QuizScreen() {
@@ -25,10 +26,12 @@ export default function QuizScreen() {
 
   const [index, setIndex] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
+  const [revealed, setRevealed] = useState(false);
   const [correctCount, setCorrectCount] = useState(0);
   const [finished, setFinished] = useState(false);
-  // Garde synchrone contre le double appui : l'état `selected` de la closure
-  // n'est mis à jour qu'au rendu suivant, un second appui compterait deux fois.
+  // Garde synchrone contre le double appui sur « Valider » / « Suivante » :
+  // l'état de la closure n'est mis à jour qu'au rendu suivant, un second
+  // appui compterait deux fois.
   const locked = useRef(false);
 
   if (!mod || questions.length === 0) {
@@ -48,19 +51,28 @@ export default function QuizScreen() {
   const isLast = index + 1 >= questions.length;
   const header = <Stack.Screen options={{ title: `Quiz — ${mod.title}` }} />;
 
+  // Phase 1 : la sélection est libre (et modifiable) tant qu'on n'a pas validé.
   function select(option: number) {
-    if (answered || locked.current) return;
-    locked.current = true;
+    if (revealed) return;
     setSelected(option);
-    if (option === question.answerIndex) setCorrectCount((c) => c + 1);
+  }
+
+  // Phase 2 : le bouton « Valider ma réponse » révèle la correction et compte
+  // le point une seule fois.
+  function validate() {
+    if (selected === null || revealed || locked.current) return;
+    locked.current = true;
+    setRevealed(true);
+    if (selected === question.answerIndex) setCorrectCount((c) => c + 1);
   }
 
   function next() {
-    if (!locked.current) return;
+    if (!revealed || !locked.current) return;
     locked.current = false;
     if (!isLast) {
       setIndex(index + 1);
       setSelected(null);
+      setRevealed(false);
       return;
     }
     const score = { correct: correctCount, total: questions.length };
@@ -73,6 +85,7 @@ export default function QuizScreen() {
     setOrders(questions.map((q) => shuffledIndices(q.options.length)));
     setIndex(0);
     setSelected(null);
+    setRevealed(false);
     setCorrectCount(0);
     setFinished(false);
   }
@@ -122,7 +135,7 @@ export default function QuizScreen() {
             // de le remplacer : sinon l'option perd marge, bordure et arrondi.
             let style: StyleProp<ViewStyle> = styles.option;
             let text: StyleProp<TextStyle> = styles.optionText;
-            if (answered) {
+            if (revealed) {
               if (i === question.answerIndex) {
                 style = [styles.option, styles.optionCorrect];
                 text = [styles.optionText, styles.optionCorrectText];
@@ -130,14 +143,17 @@ export default function QuizScreen() {
                 style = [styles.option, styles.optionWrong];
                 text = [styles.optionText, styles.optionWrongText];
               }
+            } else if (i === selected) {
+              style = [styles.option, styles.optionSelected];
+              text = [styles.optionText, styles.optionSelectedText];
             }
             return (
               <Pressable
                 key={i}
                 onPress={() => select(i)}
-                disabled={answered}
+                disabled={revealed}
                 accessibilityRole="button"
-                accessibilityState={{ disabled: answered, selected: i === selected }}
+                accessibilityState={{ disabled: revealed, selected: i === selected }}
                 style={style}
               >
                 <Text style={text}>{opt}</Text>
@@ -147,7 +163,7 @@ export default function QuizScreen() {
         </View>
       </Card>
 
-      {answered && (
+      {revealed && (
         <Card style={{ borderColor: isCorrect ? Colors.accent : Colors.red }}>
           <Text
             accessibilityLiveRegion="polite"
@@ -160,9 +176,9 @@ export default function QuizScreen() {
       )}
 
       <PrimaryButton
-        label={!answered ? 'Choisissez une réponse' : isLast ? 'Voir mon résultat' : 'Question suivante'}
-        onPress={next}
-        disabled={!answered}
+        label={!revealed ? 'Valider ma réponse' : isLast ? 'Voir mon résultat' : 'Question suivante'}
+        onPress={revealed ? next : validate}
+        disabled={!revealed && !answered}
         style={{ marginTop: Spacing.md }}
       />
     </Screen>
@@ -188,6 +204,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   optionText: { color: Colors.text, fontSize: 14, lineHeight: 20 },
+  optionSelected: { borderColor: Colors.blue, backgroundColor: 'rgba(59,130,246,0.15)' },
+  optionSelectedText: { color: Colors.blue, fontWeight: '700' },
   optionCorrect: { borderColor: Colors.accent, backgroundColor: 'rgba(57,217,138,0.12)' },
   optionCorrectText: { color: Colors.accent, fontWeight: '700' },
   optionWrong: { borderColor: Colors.red, backgroundColor: 'rgba(242,69,92,0.12)' },
