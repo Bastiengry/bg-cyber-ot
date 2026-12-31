@@ -38,6 +38,8 @@ export default function CaseLab({ cases, unit, passedNote, failedNote, onComplet
   const [choice, setChoice] = useState<number | null>(null);
   const [correct, setCorrect] = useState(0);
   const [finished, setFinished] = useState(false);
+  /** Correction révélée (après validation) ; avant, la sélection reste modifiable. */
+  const [revealed, setRevealed] = useState(false);
   // Gardes synchrones contre le double appui : l'état de la closure est périmé
   // jusqu'au rendu suivant.
   const answeredRef = useRef(false);
@@ -48,11 +50,18 @@ export default function CaseLab({ cases, unit, passedNote, failedNote, onComplet
   const answered = choice !== null;
   const isLast = index + 1 >= total;
 
+  // Phase 1 : la sélection est libre (modifiable) tant qu'elle n'est pas validée.
   function choose(option: number) {
     if (answeredRef.current) return;
-    answeredRef.current = true;
     setChoice(option);
-    if (option === item.answerIndex) setCorrect((c) => c + 1);
+  }
+
+  // Phase 2 : « Valider mon choix » révèle la correction et compte le point.
+  function validate() {
+    if (choice === null || answeredRef.current) return;
+    answeredRef.current = true;
+    setRevealed(true);
+    if (choice === item.answerIndex) setCorrect((c) => c + 1);
   }
 
   function next() {
@@ -61,6 +70,7 @@ export default function CaseLab({ cases, unit, passedNote, failedNote, onComplet
       answeredRef.current = false;
       setIndex(index + 1);
       setChoice(null);
+      setRevealed(false);
       return;
     }
     reportedRef.current = true;
@@ -71,6 +81,7 @@ export default function CaseLab({ cases, unit, passedNote, failedNote, onComplet
   function restart() {
     answeredRef.current = false;
     reportedRef.current = false;
+    setRevealed(false);
     setOrders(drawOrders());
     setIndex(0);
     setChoice(null);
@@ -112,16 +123,17 @@ export default function CaseLab({ cases, unit, passedNote, failedNote, onComplet
         )}
         <View style={styles.options}>
           {orders[index].map((i) => {
-            const good = answered && i === item.answerIndex;
-            const bad = answered && !good && i === choice;
+            const good = revealed && i === item.answerIndex;
+            const bad = revealed && !good && i === choice;
+            const selected = !revealed && i === choice;
             return (
               <Pressable
                 key={i}
                 onPress={() => choose(i)}
-                disabled={answered}
+                disabled={revealed}
                 accessibilityRole="button"
-                accessibilityState={{ disabled: answered, selected: i === choice }}
-                style={[styles.option, good && styles.optionGood, bad && styles.optionBad]}
+                accessibilityState={{ disabled: revealed, selected: i === choice }}
+                style={[styles.option, good && styles.optionGood, bad && styles.optionBad, selected && styles.optionSelected]}
               >
                 <Text style={[styles.optionText, good && { color: Colors.accent }, bad && { color: Colors.red }]}>
                   {item.options[i]}
@@ -132,7 +144,7 @@ export default function CaseLab({ cases, unit, passedNote, failedNote, onComplet
         </View>
       </Card>
 
-      {answered && (
+      {revealed && (
         <Card style={{ borderColor: isCorrect ? Colors.accent : Colors.red }}>
           <Text style={{ color: isCorrect ? Colors.accent : Colors.red, fontWeight: '800', marginBottom: 6 }}>
             {isCorrect ? '✔ Correct' : '✘ À revoir'}
@@ -142,9 +154,9 @@ export default function CaseLab({ cases, unit, passedNote, failedNote, onComplet
       )}
 
       <PrimaryButton
-        label={!answered ? 'Choisissez une réponse' : isLast ? 'Voir mon résultat' : `${unit} suivante`}
-        onPress={next}
-        disabled={!answered}
+        label={!revealed ? 'Valider mon choix' : isLast ? 'Voir mon résultat' : `${unit} suivante`}
+        onPress={revealed ? next : validate}
+        disabled={!revealed && choice === null}
         style={{ marginBottom: Spacing.xl }}
       />
     </View>
@@ -173,6 +185,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     backgroundColor: Colors.cardAlt,
   },
+  optionSelected: { borderColor: Colors.blue, backgroundColor: 'rgba(59,130,246,0.15)' },
   optionGood: { borderColor: Colors.accent, backgroundColor: 'rgba(57,217,138,0.12)' },
   optionBad: { borderColor: Colors.red, backgroundColor: 'rgba(242,69,92,0.12)' },
   optionText: { color: Colors.text, fontSize: 14, lineHeight: 20 },

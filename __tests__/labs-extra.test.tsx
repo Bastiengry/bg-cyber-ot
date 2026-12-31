@@ -151,6 +151,7 @@ describe('ChoiceLab — notification de fin', () => {
     const tree = renderUI(h(ChoiceLab, { ...props, onCompleted: first }));
     await press(pressablesOf(tree).find((p) => buttonLabel(p) === 'Lancer le scénario')!);
     await press(pressablesOf(tree).find((p) => buttonLabel(p) === 'OK')!);
+    await press(pressablesOf(tree).find((p) => buttonLabel(p) === 'Valider mon choix')!);
     expect(first).toHaveBeenCalledTimes(1);
 
     const second = jest.fn();
@@ -233,6 +234,7 @@ describe('Relance des ateliers notés', () => {
         return l?.startsWith('Purdue') || l?.startsWith('DMZ') ? l !== item.zone : false;
       })!;
       await press(wrong);
+      await press(pressablesOf(tree).find((p) => buttonLabel(p) === 'Valider mon choix')!);
       await press(pressablesOf(tree).find((p) => ['Actif suivant', 'Voir mon résultat'].includes(buttonLabel(p) ?? ''))!);
     }
     expect(onComplete).toHaveBeenCalledWith({ correct: 0, total: ZONAGE_ITEMS.length });

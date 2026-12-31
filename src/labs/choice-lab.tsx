@@ -167,6 +167,8 @@ export default function ChoiceLab({ emoji, title, intro, objectives, phases, fin
   const [terminal, setTerminal] = useState<string[] | null>(null);
   const [terminalKey, setTerminalKey] = useState(0);
   const [showUsb, setShowUsb] = useState(false);
+  /** Index de l'action choisie (non encore validée), dans `currentChoices`. */
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   const [orders] = useState(() => phases.map((p) => shuffledIndices(p.choices.length)));
 
@@ -203,12 +205,25 @@ export default function ChoiceLab({ emoji, title, intro, objectives, phases, fin
 
   const phase = phases[phaseIdx];
   const allDone = phaseIdx >= phases.length;
+  const currentChoices = allDone ? [] : orders[phaseIdx].map((i) => phase.choices[i]);
 
-  const pick = (choice: LabChoice) => {
+  // Phase 1 : l'action est sélectionnée (et modifiable) tant qu'elle n'est
+  // pas validée — un appui involontaire en scrollant ne suffit plus à trancher.
+  const select = (idx: number) => {
     if (phaseRef.current !== phaseIdx) return;
+    setSelectedIdx(idx);
+    setFeedback(null);
+  };
+
+  // Phase 2 : « Valider mon choix » tranche. Un mauvais choix montre le
+  // retour en rouge et laisse retenter ; un bon choix fait avancer l'étape.
+  const validate = () => {
+    if (selectedIdx === null || phaseRef.current !== phaseIdx) return;
+    const choice = currentChoices[selectedIdx];
     setFeedback({ text: choice.feedback, correct: choice.correct });
     if (!choice.correct) {
       addLog(choice.feedback, 'red');
+      setSelectedIdx(null);
       return;
     }
     phaseRef.current = phaseIdx + 1;
@@ -227,9 +242,8 @@ export default function ChoiceLab({ emoji, title, intro, objectives, phases, fin
     });
     setPhaseIdx((p) => p + 1);
     setFeedback(null);
+    setSelectedIdx(null);
   };
-
-  const currentChoices = allDone ? [] : orders[phaseIdx].map((i) => phase.choices[i]);
 
   return (
     <View style={{ flex: 1, gap: Spacing.md }}>
@@ -263,13 +277,20 @@ export default function ChoiceLab({ emoji, title, intro, objectives, phases, fin
           {currentChoices.map((choice, i) => (
             <Pressable
               key={i}
-              onPress={() => pick(choice)}
+              onPress={() => select(i)}
               accessibilityRole="button"
-              style={({ pressed }) => [styles.choice, pressed && { opacity: 0.7 }]}
+              accessibilityState={{ selected: i === selectedIdx }}
+              style={({ pressed }) => [styles.choice, i === selectedIdx && styles.choiceSelected, pressed && { opacity: 0.7 }]}
             >
               <Text style={styles.choiceText}>{choice.label}</Text>
             </Pressable>
           ))}
+          <PrimaryButton
+            label="Valider mon choix"
+            onPress={validate}
+            disabled={selectedIdx === null}
+            style={{ marginTop: Spacing.xs }}
+          />
           {feedback && !feedback.correct && (
             <Text style={styles.feedbackBad} accessibilityLiveRegion="polite">
               {'✘ '}
@@ -327,6 +348,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.sm,
   },
   choiceText: { color: Colors.text, fontSize: 13, lineHeight: 18 },
+  choiceSelected: { borderColor: Colors.blue, backgroundColor: 'rgba(59,130,246,0.15)' },
   feedbackGood: { color: Colors.accent, fontWeight: '800', fontSize: 13, marginBottom: 4 },
   feedbackBad: { color: Colors.red, fontSize: 13, lineHeight: 18, marginTop: Spacing.xs },
   mono: { color: Colors.muted, fontSize: 12, fontFamily: 'monospace' },

@@ -187,6 +187,7 @@ describe('Parcours atelier noté : liste → atelier → score persistant', () =
         return (l?.startsWith('Purdue') || l?.startsWith('DMZ')) && l !== item.zone;
       })!;
       await press(wrong);
+      await press(pressableWithText(lab, 'Valider mon choix'));
       await press(pressableWithText(lab, i + 1 < ZONAGE_ITEMS.length ? 'Actif suivant' : 'Voir mon résultat'));
     }
     lab.unmount();

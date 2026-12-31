@@ -77,8 +77,12 @@ describe.each(SCORED)('Étude de cas « $id »', ({ id, unit, Component, cases }
     const tree = renderUI(h(Component, { onComplete }));
     for (const [i, c] of cases.entries()) {
       expect(text(tree)).toContain(`${unit.toUpperCase()} ${i + 1} / ${cases.length}`);
-      expect(button(tree, 'Choisissez une réponse').props.disabled).toBe(true);
+      // sélection seule puis double sélection : rien n'est révélé tant que
+      // « Valider mon choix » n'est pas pressé (et il est désactivé à vide)
+      expect(button(tree, 'Valider mon choix').props.disabled).toBe(true);
       await press(button(tree, c.options[c.answerIndex]), 2);
+      expect(text(tree)).not.toContain('✔ Correct');
+      await press(button(tree, 'Valider mon choix'), 2);
       expect(text(tree)).toContain('✔ Correct');
       expect(text(tree)).toContain(c.why);
       await press(button(tree, nextLabel(i)), 2);
@@ -93,6 +97,7 @@ describe.each(SCORED)('Étude de cas « $id »', ({ id, unit, Component, cases }
     const tree = renderUI(h(Component, { onComplete }));
     for (const [i, c] of cases.entries()) {
       await press(button(tree, c.options.find((_, o) => o !== c.answerIndex)!));
+      await press(button(tree, 'Valider mon choix'));
       expect(text(tree)).toContain('✘ À revoir');
       await press(button(tree, nextLabel(i)));
     }
@@ -123,11 +128,13 @@ describe.each(SCENARIOS)('Atelier scénarisé « $id »', ({ id, Component, obje
     for (const [i, p] of phases.entries()) {
       for (const wrong of p.choices.filter((c) => !c.correct)) {
         await press(button(tree, wrong.label));
+        await press(button(tree, 'Valider mon choix'));
         expect(text(tree)).toContain(wrong.feedback);
         expect(text(tree)).toContain(`Étape ${i + 1} / ${phases.length}`);
       }
       expect(onCompleted).not.toHaveBeenCalled();
       await press(button(tree, p.choices.find((c) => c.correct)!.label));
+      await press(button(tree, 'Valider mon choix'));
       await act(async () => {
         jest.runOnlyPendingTimers();
       });

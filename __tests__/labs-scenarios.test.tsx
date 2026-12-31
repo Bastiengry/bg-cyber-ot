@@ -36,13 +36,14 @@ async function startScenario(tree: ReactTestRenderer, label = 'Lancer le scénar
 }
 
 /**
- * Complète un atelier à choix mélangés : essaie chaque choix visible jusqu'à
- * ce que l'écran de réussite apparaisse (le mélange rend l'ordre aléatoire).
+ * Complète un atelier à choix mélangés (flux à deux temps) : sélectionne un
+ * choix puis le valide, en essayant chaque choix jusqu'à ce que l'écran de
+ * réussite apparaisse (le mélange rend l'ordre aléatoire).
  */
-async function completeChoiceLab(tree: ReactTestRenderer, maxPresses = 60): Promise<boolean> {
+async function completeChoiceLab(tree: ReactTestRenderer, maxSteps = 60): Promise<boolean> {
   let tried = new Set<string>();
   let prevKey = labelsKey(tree);
-  for (let i = 0; i < maxPresses; i++) {
+  for (let i = 0; i < maxSteps; i++) {
     if (jsonOf(tree).includes('Scénario réussi ✅')) return true;
     const key = labelsKey(tree);
     if (key !== prevKey) {
@@ -50,10 +51,18 @@ async function completeChoiceLab(tree: ReactTestRenderer, maxPresses = 60): Prom
       prevKey = key;
     }
     const buttons = pressablesOf(tree);
-    const untried = buttons.find((b) => !tried.has(buttonLabel(b) ?? ''));
-    if (!untried) break;
-    tried.add(buttonLabel(untried) ?? '');
-    await press(untried);
+    const choices = buttons.filter((b) => {
+      const l = buttonLabel(b);
+      return l !== undefined && l !== 'Valider mon choix';
+    });
+    const untried = choices.find((b) => !tried.has(buttonLabel(b) ?? ''));
+    const target = untried ?? choices[0];
+    if (!target) break;
+    tried.add(buttonLabel(target) ?? '');
+    await press(target);
+    const validate = pressablesOf(tree).find((b) => buttonLabel(b) === 'Valider mon choix');
+    if (!validate) break;
+    await press(validate);
   }
   return jsonOf(tree).includes('Scénario réussi ✅');
 }
@@ -248,6 +257,10 @@ describe('ZonageLab — placement des actifs dans les zones Purdue', () => {
       const zoneButton = pressablesOf(tree).find((p) => buttonLabel(p) === item.zone);
       expect(zoneButton).toBeTruthy();
       await press(zoneButton!);
+      // sélection seule : pas encore de correction
+      expect(jsonOf(tree)).not.toContain('Correct');
+      const validate = pressablesOf(tree).find((p) => buttonLabel(p) === 'Valider mon choix');
+      await press(validate!);
       expect(jsonOf(tree)).toContain('Correct');
       const next = pressablesOf(tree).find((p) => buttonLabel(p) === (i + 1 < ZONAGE_ITEMS.length ? 'Actif suivant' : 'Voir mon résultat'));
       await press(next!);
@@ -268,6 +281,8 @@ describe('ZonageLab — placement des actifs dans les zones Purdue', () => {
     });
     expect(wrongZone).toBeTruthy();
     await press(wrongZone!);
+    const validate = pressablesOf(tree).find((p) => buttonLabel(p) === 'Valider mon choix');
+    await press(validate!);
     expect(jsonOf(tree)).toContain(`Réponse : ${item.zone}`);
     tree.unmount();
   });

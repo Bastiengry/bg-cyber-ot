@@ -67,6 +67,7 @@ describe.each(SCENARIOS)('Atelier scénarisé « $id »', ({ Component, objectiv
     await press(button(tree, 'Lancer le scénario'));
     const wrong = phases[0].choices.find((c) => !c.correct)!;
     await press(button(tree, wrong.label));
+    await press(button(tree, 'Valider mon choix'));
     expect(text(tree)).toContain(wrong.feedback);
     expect(text(tree)).toContain(`Étape 1 / ${phases.length}`);
   });
@@ -79,6 +80,7 @@ describe.each(SCENARIOS)('Atelier scénarisé « $id »', ({ Component, objectiv
       expect(text(tree)).toContain(`Étape ${i + 1} / ${phases.length}`);
       expect(onCompleted).not.toHaveBeenCalled();
       await press(button(tree, p.choices.find((c) => c.correct)!.label));
+      await press(button(tree, 'Valider mon choix'));
       await act(async () => {
         jest.runOnlyPendingTimers();
       });
@@ -105,6 +107,8 @@ describe('VulnsLab — priorisation de vulnérabilités', () => {
     expect(text(tree)).toContain(`VULNÉRABILITÉ 1 / ${VULN_ITEMS.length}`);
     for (const [i, v] of VULN_ITEMS.entries()) {
       await press(button(tree, v.expected));
+      expect(text(tree)).not.toContain('✔ Correct');
+      await press(button(tree, 'Valider ma décision'));
       expect(text(tree)).toContain('✔ Correct');
       await press(button(tree, nextLabel(i)));
     }
@@ -119,6 +123,7 @@ describe('VulnsLab — priorisation de vulnérabilités', () => {
     for (const [i, v] of VULN_ITEMS.entries()) {
       const wrong = VULN_ACTIONS.find((a) => a !== v.expected)!;
       await press(button(tree, wrong));
+      await press(button(tree, 'Valider ma décision'));
       expect(text(tree)).toContain(`✘ Réponse : ${v.expected}`);
       await press(button(tree, nextLabel(i)));
     }
@@ -135,7 +140,12 @@ describe('VulnsLab — priorisation de vulnérabilités', () => {
       const target = button(tree, v.expected);
       await act(async () => {
         target.props.onPress();
-        target.props.onPress();
+        target.props.onPress(); // double sélection, sans effet supplémentaire
+      });
+      const validate = button(tree, 'Valider ma décision');
+      await act(async () => {
+        validate.props.onPress();
+        validate.props.onPress(); // double validation : le point compte une fois
       });
       const next = button(tree, nextLabel(i));
       await act(async () => {
@@ -147,8 +157,8 @@ describe('VulnsLab — priorisation de vulnérabilités', () => {
     expect(onComplete).toHaveBeenCalledWith({ correct: VULN_ITEMS.length, total: VULN_ITEMS.length });
   });
 
-  it('le bouton suivant est désactivé tant qu’aucune décision n’est prise', () => {
+  it('le bouton de validation est désactivé tant qu’aucune décision n’est prise', () => {
     const tree = renderUI(h(VulnsLab, { onComplete: jest.fn() }));
-    expect(button(tree, 'Choisissez une décision').props.disabled).toBe(true);
+    expect(button(tree, 'Valider ma décision').props.disabled).toBe(true);
   });
 });

@@ -51,6 +51,33 @@ export function pressablesOf(tree: ReactTestRenderer): ReactTestInstance[] {
 }
 
 /**
+ * Flux d'atelier à deux temps : sélectionne le choix dont le libellé vérifie
+ * `match` (chaîne incluse ou prédicat), puis appuie sur le bouton de
+ * validation (« Valider mon choix » par défaut, « Valider ma décision » pour
+ * l'atelier vulns).
+ */
+export async function chooseLab(
+  tree: ReactTestRenderer,
+  match: string | ((label: string) => boolean),
+  validateLabel = 'Valider mon choix',
+): Promise<void> {
+  const pred = typeof match === 'string' ? (l: string) => l.includes(match) : match;
+  const choice = pressablesOf(tree).find((p) => {
+    const l = buttonLabel(p);
+    return l !== undefined && !l.startsWith('Valider') && pred(l);
+  });
+  if (!choice) throw new Error(`Choix d'atelier introuvable : ${typeof match === 'string' ? match : '(prédicat)'}`);
+  await act(async () => {
+    choice.props.onPress();
+  });
+  const validate = pressablesOf(tree).find((p) => buttonLabel(p) === validateLabel);
+  if (!validate) throw new Error(`Bouton « ${validateLabel} » introuvable`);
+  await act(async () => {
+    validate.props.onPress();
+  });
+}
+
+/**
  * Lit le libellé textuel d'un bouton rendu (le premier enfant Text d'un
  * Pressable). Retourne undefined si le bouton n'a pas de libellé simple.
  */

@@ -1,7 +1,7 @@
 import { createElement as h } from 'react';
 import { create, act } from 'react-test-renderer';
 import ChoiceLab, { type LabPhase } from '@/labs/choice-lab';
-import { buttonLabel, pressablesOf, renderUI } from './helpers/render';
+import { buttonLabel, chooseLab, pressablesOf, renderUI } from './helpers/render';
 import OpcUaLab from '@/labs/opcua-lab';
 import Zones62443Lab from '@/labs/zones62443-lab';
 import CraLab from '@/labs/cra-lab';
@@ -95,10 +95,14 @@ describe('ChoiceLab — moteur des ateliers à choix', () => {
       }),
     );
     await startScenario(tree);
+    // Sélection sans validation : rien ne se passe.
     const wrong = pressablesOf(tree).find((p) => buttonLabel(p) === 'Un leurre');
     await act(async () => {
       wrong!.props.onPress();
     });
+    expect(tree.root.findAllByProps({ children: 'Non, recommencez.' }).length).toBe(0);
+    // Validation du choix erroné : retour négatif, sans avancer.
+    await chooseLab(tree, 'Un leurre');
     expect(tree.root.findByProps({ children: 'Non, recommencez.' })).toBeTruthy();
     expect(tree.root.findByProps({ children: 'Phase une' })).toBeTruthy();
     tree.unmount();
@@ -118,26 +122,10 @@ describe('ChoiceLab — moteur des ateliers à choix', () => {
       }),
     );
     await startScenario(tree);
-    // presser les boutons en boucle : le bon choix fait avancer, les leurres affichent
-    // un retour ; on essaie chaque choix d'une phase avant de réessayer
-    let tried = new Set<string>();
-    let prevPhase = phaseTitleOf(tree);
-    for (let i = 0; i < 12; i++) {
-      const done = tree.root.findAllByProps({ children: 'Scénario réussi ✅' });
-      if (done.length > 0) break;
-      const cur = phaseTitleOf(tree);
-      if (cur !== prevPhase) {
-        tried.clear();
-        prevPhase = cur;
-      }
-      const buttons = pressablesOf(tree);
-      if (buttons.length === 0) break;
-      const untried = buttons.find((b) => !tried.has(buttonLabel(b) ?? ''));
-      const target = untried ?? buttons[0];
-      tried.add(buttonLabel(target) ?? '');
-      await act(async () => {
-        target.props.onPress();
-      });
+    // Chaque phase se franchit en sélectionnant puis validant le bon choix.
+    for (const label of ['Le bon choix', 'Correct final']) {
+      if (phaseTitleOf(tree) === 'done') break;
+      await chooseLab(tree, label);
     }
     expect(tree.root.findAllByProps({ children: 'Scénario réussi ✅' }).length).toBeGreaterThan(0);
     expect(tree.root.findByProps({ children: 'Fini' })).toBeTruthy();
@@ -159,10 +147,7 @@ describe('ChoiceLab — moteur des ateliers à choix', () => {
       }),
     );
     await startScenario(tree);
-    const good = pressablesOf(tree).find((p) => buttonLabel(p) === 'Le bon choix');
-    await act(async () => {
-      good!.props.onPress();
-    });
+    await chooseLab(tree, 'Le bon choix');
     // la commande est « tapée » caractère par caractère (26 ms) : on vide les timers
     await act(async () => {
       jest.runAllTimers();
@@ -184,6 +169,10 @@ describe('Ateliers OPC UA et IEC 62443 — intégration', () => {
     const good = pressablesOf(tree).find((p) => (buttonLabel(p) ?? '').includes('GetEndpoints'));
     await act(async () => {
       good!.props.onPress();
+    });
+    const validate = pressablesOf(tree).find((p) => buttonLabel(p) === 'Valider mon choix');
+    await act(async () => {
+      validate!.props.onPress();
     });
     await act(async () => {
       jest.runAllTimers();
@@ -212,6 +201,10 @@ describe('Atelier CRA — intégration', () => {
     expect(good).toBeDefined();
     await act(async () => {
       good!.props.onPress();
+    });
+    const validate = pressablesOf(tree).find((p) => buttonLabel(p) === 'Valider mon choix');
+    await act(async () => {
+      validate!.props.onPress();
     });
     await act(async () => {
       jest.runAllTimers();

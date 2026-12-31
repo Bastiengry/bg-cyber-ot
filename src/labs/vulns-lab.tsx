@@ -20,17 +20,27 @@ export default function VulnsLab({ onComplete }: { onComplete: (result: LabResul
   // jusqu'au rendu suivant) : réponse comptée deux fois, score envoyé deux fois.
   const answeredRef = useRef(false);
   const reportedRef = useRef(false);
+  /** Correction révélée (après validation) ; avant, la sélection reste modifiable. */
+  const [revealed, setRevealed] = useState(false);
 
   const total = VULN_ITEMS.length;
   const item = VULN_ITEMS[index];
   const isCorrect = choice === item.expected;
   const isLast = index + 1 >= total;
 
+  // Phase 1 : la décision est sélectionnée (modifiable) tant qu'elle n'est
+  // pas validée — un appui involontaire en scrollant ne tranche plus.
   function choose(action: VulnAction) {
-    if (choice || answeredRef.current) return;
-    answeredRef.current = true;
+    if (answeredRef.current) return;
     setChoice(action);
-    if (action === item.expected) setCorrect((c) => c + 1);
+  }
+
+  // Phase 2 : « Valider ma décision » révèle la correction et compte le point.
+  function validate() {
+    if (!choice || answeredRef.current) return;
+    answeredRef.current = true;
+    setRevealed(true);
+    if (choice === item.expected) setCorrect((c) => c + 1);
   }
 
   function next() {
@@ -39,6 +49,7 @@ export default function VulnsLab({ onComplete }: { onComplete: (result: LabResul
       answeredRef.current = false;
       setIndex(index + 1);
       setChoice(null);
+      setRevealed(false);
       return;
     }
     if (reportedRef.current) return;
@@ -50,6 +61,7 @@ export default function VulnsLab({ onComplete }: { onComplete: (result: LabResul
   function restart() {
     answeredRef.current = false;
     reportedRef.current = false;
+    setRevealed(false);
     setIndex(0);
     setChoice(null);
     setCorrect(0);
@@ -89,7 +101,7 @@ export default function VulnsLab({ onComplete }: { onComplete: (result: LabResul
             let borderColor: string = Colors.border;
             let bg: string = Colors.cardAlt;
             let fg: string = Colors.text;
-            if (choice) {
+            if (revealed) {
               if (a === item.expected) {
                 borderColor = Colors.accent;
                 bg = 'rgba(57,217,138,0.12)';
@@ -99,14 +111,18 @@ export default function VulnsLab({ onComplete }: { onComplete: (result: LabResul
                 bg = 'rgba(242,69,92,0.12)';
                 fg = Colors.red;
               }
+            } else if (a === choice) {
+              borderColor = Colors.blue;
+              bg = 'rgba(59,130,246,0.15)';
+              fg = Colors.blue;
             }
             return (
               <Pressable
                 key={a}
                 onPress={() => choose(a)}
-                disabled={Boolean(choice)}
+                disabled={revealed}
                 accessibilityRole="button"
-                accessibilityState={{ disabled: Boolean(choice), selected: a === choice }}
+                accessibilityState={{ disabled: revealed, selected: a === choice }}
                 style={[styles.actionButton, { borderColor, backgroundColor: bg }]}
               >
                 <Text style={[styles.actionText, { color: fg }]}>{a}</Text>
@@ -116,7 +132,7 @@ export default function VulnsLab({ onComplete }: { onComplete: (result: LabResul
         </View>
       </Card>
 
-      {choice && (
+      {revealed && (
         <Card style={{ borderColor: isCorrect ? Colors.accent : Colors.red }}>
           <Text style={{ color: isCorrect ? Colors.accent : Colors.red, fontWeight: '800', marginBottom: 6 }}>
             {isCorrect ? '✔ Correct' : `✘ Réponse : ${item.expected}`}
@@ -126,9 +142,9 @@ export default function VulnsLab({ onComplete }: { onComplete: (result: LabResul
       )}
 
       <PrimaryButton
-        label={!choice ? 'Choisissez une décision' : isLast ? 'Voir mon résultat' : 'Vulnérabilité suivante'}
-        onPress={next}
-        disabled={!choice}
+        label={!revealed ? 'Valider ma décision' : isLast ? 'Voir mon résultat' : 'Vulnérabilité suivante'}
+        onPress={revealed ? next : validate}
+        disabled={!revealed && !choice}
         style={{ marginBottom: Spacing.xl }}
       />
     </View>

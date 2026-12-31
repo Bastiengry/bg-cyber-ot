@@ -254,15 +254,24 @@ describe('Écran Atelier', () => {
   it('un atelier scénarisé terminé est marqué une seule fois', async () => {
     const tree = await renderScreen(h(LabScreen), { id: 'pivot' });
     await press(pressableWithText(tree, 'Lancer le scénario'));
-    // ordre des choix mélangé : à chaque étape, essaie les choix jusqu'à avancer
+    // ordre des choix mélangé : à chaque étape, sélectionne un choix puis valide
     const done = () => screenText(tree).includes('Scénario réussi');
     const step = () => /Étape \d+ \/ \d+/.exec(screenText(tree))?.[0];
-    for (let guard = 0; guard < 10 && !done(); guard++) {
+    const tried = new Set<string>();
+    for (let guard = 0; guard < 20 && !done(); guard++) {
       const current = step();
-      for (const c of pressablesOf(tree)) {
-        await press(c);
-        if (done() || step() !== current) break;
-      }
+      if (step() !== current) tried.clear();
+      const choices = pressablesOf(tree).filter((p) => {
+        const l = buttonLabel(p);
+        return l !== undefined && l !== 'Valider mon choix';
+      });
+      const target = choices.find((p) => !tried.has(buttonLabel(p) ?? '')) ?? choices[0];
+      if (!target) break;
+      tried.add(buttonLabel(target) ?? '');
+      await press(target);
+      const validate = pressablesOf(tree).find((p) => buttonLabel(p) === 'Valider mon choix');
+      if (!validate) break;
+      await press(validate);
     }
     expect(screenText(tree)).toContain('Scénario réussi');
     expect(progress!.isLabDone('pivot')).toBe(true);

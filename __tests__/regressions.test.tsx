@@ -118,19 +118,23 @@ describe('ChoiceLab — robustesse', () => {
     await press(pressableWithText(tree, 'Lancer le scénario'));
   }
 
-  it('un double appui sur le bon choix ne saute pas l’étape suivante', async () => {
+  it('un double appui sur le bon choix puis la validation ne saute pas l’étape suivante', async () => {
     const { tree, onCompleted } = renderLab(['o1', 'o2', 'o3']);
     await start(tree);
     const good = pressableWithText(tree, 'Bon 1');
     await doublePress(good.props.onPress);
+    const validate = pressableWithText(tree, 'Valider mon choix');
+    await doublePress(validate.props.onPress);
     expect(screenText(tree)).toContain('Étape 2 / 3');
     expect(onCompleted).not.toHaveBeenCalled();
   });
 
-  it('affiche l’explication du bon choix au-dessus de l’étape suivante', async () => {
+  it('affiche l’explication du bon choix après validation', async () => {
     const { tree } = renderLab(['o1', 'o2', 'o3']);
     await start(tree);
     await press(pressableWithText(tree, 'Bon 1'));
+    expect(screenText(tree)).not.toContain('✔ Bonne décision');
+    await press(pressableWithText(tree, 'Valider mon choix'));
     expect(screenText(tree)).toContain('✔ Bonne décision');
     expect(screenText(tree)).toContain('Bravo 1');
   });
@@ -140,18 +144,19 @@ describe('ChoiceLab — robustesse', () => {
     // déclaré terminé dès la 2e étape.
     const { tree, onCompleted } = renderLab(['o1', 'o2']);
     await start(tree);
-    await press(pressableWithText(tree, 'Bon 1'));
-    await press(pressableWithText(tree, 'Bon 2'));
-    expect(onCompleted).not.toHaveBeenCalled();
-    await press(pressableWithText(tree, 'Bon 3'));
+    for (const label of ['Bon 1', 'Bon 2', 'Bon 3']) {
+      await press(pressableWithText(tree, label));
+      await press(pressableWithText(tree, 'Valider mon choix'));
+    }
     expect(onCompleted).toHaveBeenCalledTimes(1);
     expect(screenText(tree)).toContain('Scénario réussi');
   });
 
-  it('un mauvais choix affiche le retour d’erreur sans avancer', async () => {
+  it('un mauvais choix validé affiche le retour d’erreur sans avancer', async () => {
     const { tree } = renderLab(['o1', 'o2', 'o3']);
     await start(tree);
     await press(pressableWithText(tree, 'Faux 1'));
+    await press(pressableWithText(tree, 'Valider mon choix'));
     expect(screenText(tree)).toContain('✘ Raté 1');
     expect(screenText(tree)).toContain('Étape 1 / 3');
   });
@@ -195,6 +200,8 @@ describe('Ateliers notés — double appui', () => {
     for (let i = 0; i < ZONAGE_ITEMS.length; i++) {
       const zone = pressablesOf(tree).find((p) => buttonLabel(p) === ZONAGE_ITEMS[i].zone)!;
       await doublePress(zone.props.onPress);
+      const validate = pressableWithText(tree, 'Valider mon choix');
+      await doublePress(validate.props.onPress);
       const next = pressableWithText(tree, i + 1 < ZONAGE_ITEMS.length ? 'Actif suivant' : 'Voir mon résultat');
       if (i + 1 < ZONAGE_ITEMS.length) await press(next);
       else await doublePress(next.props.onPress);

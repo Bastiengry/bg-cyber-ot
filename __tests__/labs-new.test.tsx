@@ -14,7 +14,7 @@ function press(p: { props: { onPress?: () => void } }) {
   });
 }
 
-/** Complète le scénario en essayant chaque choix non tenté de chaque phase. */
+/** Complète le scénario (flux à deux temps) en essayant chaque choix de chaque phase. */
 async function completeAll(tree: ReturnType<typeof renderUI>): Promise<boolean> {
   let tried = new Set<string>();
   for (let i = 0; i < 60; i++) {
@@ -22,10 +22,17 @@ async function completeAll(tree: ReturnType<typeof renderUI>): Promise<boolean> 
     const buttons = pressablesOf(tree);
     const phaseLabels = new Set(buttons.map((b) => buttonLabel(b) ?? ''));
     tried = new Set([...tried].filter((l) => phaseLabels.has(l)));
-    const target = buttons.find((b) => !tried.has(buttonLabel(b) ?? ''));
+    const choices = buttons.filter((b) => {
+      const l = buttonLabel(b);
+      return l !== undefined && l !== 'Valider mon choix';
+    });
+    const target = choices.find((b) => !tried.has(buttonLabel(b) ?? '')) ?? choices[0];
     if (!target) return false;
     tried.add(buttonLabel(target) ?? '');
     await press(target);
+    const validate = pressablesOf(tree).find((b) => buttonLabel(b) === 'Valider mon choix');
+    if (!validate) return false;
+    await press(validate);
   }
   return false;
 }
@@ -96,14 +103,19 @@ describe('TritonLab — intégration', () => {
     const tree = renderUI(h(TritonLab, { onCompleted: jest.fn() }));
     const start = pressablesOf(tree).find((p) => buttonLabel(p) === 'Lancer le scénario');
     await press(start!);
-    // essayer chaque choix jusqu'à passer à la phase 2 (le bon choix lance le terminal)
+    // essayer chaque choix (sélection + validation) jusqu'à passer à la phase 2
     const tried = new Set<string>();
     for (let i = 0; i < 6; i++) {
       if (tree.root.findAllByProps({ children: 'La compromission initiale' }).length > 0) break;
-      const target = pressablesOf(tree).find((b) => !tried.has(buttonLabel(b) ?? ''));
+      const target = pressablesOf(tree).find((b) => {
+        const l = buttonLabel(b);
+        return l !== undefined && l !== 'Valider mon choix' && !tried.has(l);
+      });
       if (!target) break;
       tried.add(buttonLabel(target) ?? '');
       await press(target);
+      const validate = pressablesOf(tree).find((b) => buttonLabel(b) === 'Valider mon choix');
+      await press(validate!);
       await act(async () => {
         jest.runAllTimers();
       });
