@@ -46,6 +46,12 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
   const [attackActive, setAttackActive] = useState(false);
   const attackRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const seen = useRef({ fc1: false, fc3: false, baseline: false });
+  // Miroir des registres pour lire la valeur courante dans les rappels
+  // (blockStation) sans dépendre d'une closure périmée.
+  const registersRef = useRef(registers);
+  useEffect(() => {
+    registersRef.current = registers;
+  }, [registers]);
 
   const addLog = useCallback((text: string, tone: LogLine['tone'] = 'muted') => {
     const time = new Date().toTimeString().slice(0, 8);
@@ -103,10 +109,10 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
         addLog('SCADA → PLC_P101 | FC3 read holding registers 40001-40004 (unit 1)');
         addLog(`← PLC_P101 | ${REGISTERS.map((r, i) => `${r.addr}=${registers[i]}`).join(' | ')}`, 'accent');
         checkFirstObjective();
-        if (registers[1] < 60 && attackActive) {
+        if (registers[1] < 60 && (attackActive || blocked)) {
           setObjectivesDone((p) => (p[2] ? p : Object.assign([...p], { 2: true })));
           addLog('ALERTE : 40002 en dérive alors que la baseline relevait 71 °C (aucune maintenance déclarée)', 'amber');
-        } else if (!attackActive && !seen.current.baseline) {
+        } else if (registers[1] === 71 && !seen.current.baseline) {
           seen.current.baseline = true;
           setObjectivesDone((p) => (p[1] ? p : Object.assign([...p], { 1: true })));
         }
@@ -154,7 +160,17 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
         });
         addLog(`SCADA → PLC_P101 | FC6 write register ${REGISTERS[reg - 1].addr} = ${value}`);
         if (reg === 2 && value === 71) {
-          addLog('Température restaurée à 71 °C. Vérifiez le retour à la normale par FC3.', 'accent');
+          addLog('Température restaurée à 71 °C.', 'accent');
+          // Si la station est déjà bloquée, la restauration suffit à valider
+          // l'objectif de réponse : pas besoin d'une relecture FC3.
+          if (blocked) {
+            setObjectivesDone((p) => {
+              if (p[3]) return p;
+              const next = [...p];
+              next[3] = true;
+              return next;
+            });
+          }
         }
         break;
       }
@@ -163,9 +179,20 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
 
   const blockStation = () => {
     setBlocked(true);
+    setAttackActive(false);
     if (attackRef.current) {
       clearInterval(attackRef.current);
       attackRef.current = null;
+    }
+    // Si la température est déjà restaurée, le blocage suffit à valider
+    // l'objectif de réponse (l'ordre des deux actions est libre).
+    if (registersRef.current[1] === 71) {
+      setObjectivesDone((p) => {
+        if (p[3]) return p;
+        const next = [...p];
+        next[3] = true;
+        return next;
+      });
     }
     addLog('Pare-feu de zone : règle DENY 10.42.8.66 → 10.42.1.101:502 appliquée', 'accent');
     addLog('Rappel : après l’incident, ouvrez une investigation (comment cette station a-t-elle atteint le VLAN procédé ?)', 'amber');
@@ -287,9 +314,10 @@ export default function ModbusLab({ onCompleted }: { onCompleted: () => void }) 
           <Text style={styles.sectionTitle}>Réponse à incident</Text>
           <Text style={styles.introText}>
             Deux actions : restaurer la température (FC6, registre 2, valeur 71) et bloquer la
-            station inconnue au pare-feu de zone. L’ordre importe peu (tant que la station
-            écrit encore, elle peut écraser votre restauration) ; terminez par une lecture FC3
-            pour confirmer le retour à la normale.
+            station inconnue au pare-feu de zone. L’ordre importe peu : dès que les deux sont
+            faites, l’objectif est atteint (tant que la station écrit encore, elle peut écraser
+            votre restauration — d’où l’intérêt de la bloquer vite). Une lecture FC3 de
+            confirmation du retour à la normale reste une bonne pratique.
           </Text>
           <PrimaryButton
             label="Bloquer 10.42.8.66 au pare-feu de zone"
